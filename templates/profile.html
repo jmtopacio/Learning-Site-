@@ -1,0 +1,370 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Profile - Minasa Festival</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="nav-left">
+                <i class="fa-solid fa-leaf"></i> Eco Roots
+            </div>
+            <ul class="nav-center">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li class="dropdown">
+                    <a href="{% url 'lessons' %}" class="dropbtn">
+                        Lessons <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <div class="dropdown-content">
+                        {% for lesson in lessons_menu %}
+                            <a href="{% url 'lessons' %}#lesson-{{ lesson.id }}">{{ lesson.title }}</a>
+                        {% empty %}
+                            <a href="{% url 'lessons' %}">No lessons available</a>
+                        {% endfor %}
+                    </div>
+                </li>
+                <li><a href="{% url 'mini_game' %}">Mini-Game</a></li>
+                <li><a href="{% url 'interactive_media_home' %}">Quizzes</a></li>
+                <li><a href="{% url 'content_manager' %}"><i class="fas fa-images"></i> Additional Contents</a></li>
+                <!-- <li><a href="{% url 'contact' %}">Contact</a></li> -->
+            </ul>
+            <div class="nav-right">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'profile' %}" class="btn"><i class="fa-solid fa-user"></i> Profile</a>
+                    <a href="{% url 'logout' %}" class="btn"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn"><i class="fa-solid fa-right-to-bracket"></i> Log In</a>
+                    <a href="{% url 'signup' %}" class="btn"><i class="fa-solid fa-user-plus"></i> Sign Up</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="profile-wrapper">
+            <!-- Messages -->
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Profile Header Section (No Cover Photo) -->
+            <div class="profile-header-section">
+                <div class="profile-header-content">
+                    <div class="profile-picture-large">
+                        {% if user.userprofile.profile_picture %}
+                            <img src="{{ user.userprofile.profile_picture.url }}" alt="Profile Picture" class="profile-img">
+                        {% else %}
+                            <div class="default-avatar-large">
+                                {{ user.first_name|first|default:user.username|first|upper }}{{ user.last_name|first|upper }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="profile-main-info">
+                        <h1 class="profile-name">
+                            {% if user.first_name and user.last_name %}
+                                {{ user.first_name }} {{ user.last_name }}
+                            {% else %}
+                                {{ user.username }}
+                            {% endif %}
+                        </h1>
+                        
+                        <p class="profile-username">@{{ user.username }}</p>
+                        
+                        {% if user.userprofile.bio %}
+                            <p class="profile-bio">{{ user.userprofile.bio }}</p>
+                        {% endif %}
+                        
+                        <div class="profile-meta">
+                            {% if user.userprofile.location %}
+                                <span class="meta-item">
+                                    <i class="fa-solid fa-map-marker-alt"></i> {{ user.userprofile.location }}
+                                </span>
+                            {% endif %}
+                            <span class="meta-item">
+                                <i class="fa-solid fa-calendar"></i> Member since {{ user.date_joined|date:"F d, Y" }}
+                            </span>
+                            {% if user.userprofile.phone_number %}
+                                <span class="meta-item">
+                                    <i class="fa-solid fa-phone"></i> {{ user.userprofile.phone_number }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="profile-actions">
+                        <button class="btn-edit-profile" onclick="toggleEditMode()">
+                            <i class="fa-solid fa-edit"></i> Edit Profile
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Content -->
+            <div class="profile-content">
+                <!-- Left Sidebar - About -->
+                <div class="profile-sidebar">
+                    <div class="about-card">
+                        <h3><i class="fa-solid fa-info-circle"></i> About</h3>
+                        
+                        <div class="about-item">
+                            <i class="fa-solid fa-envelope"></i>
+                            <div>
+                                <span class="about-label">Email</span>
+                                <span class="about-value">{{ user.email }}</span>
+                            </div>
+                        </div>
+                        
+                        {% if user.userprofile.phone_number %}
+                        <div class="about-item">
+                            <i class="fa-solid fa-phone"></i>
+                            <div>
+                                <span class="about-label">Phone</span>
+                                <span class="about-value">{{ user.userprofile.phone_number }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if user.userprofile.birth_date %}
+                        <div class="about-item">
+                            <i class="fa-solid fa-birthday-cake"></i>
+                            <div>
+                                <span class="about-label">Birthday</span>
+                                <span class="about-value">{{ user.userprofile.birth_date|date:"F d, Y" }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="about-item">
+                            <i class="fa-solid fa-clock"></i>
+                            <div>
+                                <span class="about-label">Last Seen</span>
+                                <span class="about-value">{{ user.last_login|date:"M d, Y"|default:"Never" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if user.userprofile.bio %}
+                    <div class="bio-card">
+                        <h3><i class="fa-solid fa-user"></i> About</h3>
+                        <p>{{ user.userprofile.bio }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Main Content Area -->
+                <div class="profile-main">
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">{{ user.date_joined|date:"F d, Y" }}</span>
+                            <span class="stat-label">Account Created</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">
+                                {% if user.last_login %}
+                                    {{ user.last_login|date:"F d, Y" }}
+                                {% else %}
+                                    Never
+                                {% endif %}
+                            </span>
+                            <span class="stat-label">Last Login</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">Active</span>
+                            <span class="stat-label">Status</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Profile Forms (Hidden by default) -->
+            <div class="edit-forms-overlay" id="edit-forms" style="display: none;">
+                <div class="edit-forms-modal">
+                    <div class="modal-header">
+                        <h2><i class="fa-solid fa-user-edit"></i> Edit Profile</h2>
+                        <button class="close-btn" onclick="toggleEditMode()" title="Close">
+                            <i class="fa-solid fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <form method="post" enctype="multipart/form-data" class="edit-form">
+                        {% csrf_token %}
+                        
+                        <div class="form-sections">
+                            <!-- Personal Information Section -->
+                            <div class="form-section">
+                                <h3><i class="fa-solid fa-id-card"></i> Personal Information</h3>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="{{ user_form.first_name.id_for_label }}">First Name</label>
+                                        {{ user_form.first_name }}
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="{{ user_form.last_name.id_for_label }}">Last Name</label>
+                                        {{ user_form.last_name }}
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="{{ user_form.email.id_for_label }}">Email Address</label>
+                                    {{ user_form.email }}
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="{{ profile_form.phone_number.id_for_label }}">Phone Number</label>
+                                        {{ profile_form.phone_number }}
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="{{ profile_form.birth_date.id_for_label }}">Birth Date</label>
+                                        {{ profile_form.birth_date }}
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="{{ profile_form.location.id_for_label }}">Location</label>
+                                    {{ profile_form.location }}
+                                </div>
+                            </div>
+
+                            <!-- Profile Details Section -->
+                            <div class="form-section">
+                                <h3><i class="fa-solid fa-camera"></i> Profile Details</h3>
+                                
+                                <div class="form-group">
+                                    <label for="{{ profile_form.profile_picture.id_for_label }}">Profile Picture</label>
+                                    
+                                    {% if user.userprofile.profile_picture %}
+                                        <div class="current-picture-section">
+                                            <div class="profile-picture-preview">
+                                                <img src="{{ user.userprofile.profile_picture.url }}" alt="Current Profile Picture" id="current-profile-img">
+                                                <div style="margin-top: 5px; color: #65676b; font-size: 0.8rem;">Current Picture</div>
+                                            </div>
+                                            <button type="button" class="btn-clear-picture" onclick="clearProfilePicture()" title="Remove current picture">
+                                                <i class="fa-solid fa-trash"></i> Clear Picture
+                                            </button>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div class="file-input-wrapper">
+                                        {{ profile_form.profile_picture }}
+                                        <input type="hidden" id="clear-picture-flag" name="clear_picture" value="false">
+                                    </div>
+                                    
+                                    <div class="upload-help-text">
+                                        <small style="color: #65676b; font-size: 0.85rem;">
+                                            <i class="fa-solid fa-info-circle"></i> 
+                                            JPG, PNG or GIF (max 5MB). 
+                                            {% if user.userprofile.profile_picture %}
+                                                Choose a new file to replace current picture.
+                                            {% else %}
+                                                Choose a file to upload your profile picture.
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="{{ profile_form.bio.id_for_label }}">Bio</label>
+                                    {{ profile_form.bio }}
+                                    <small style="color: #65676b; font-size: 0.85rem; margin-top: 5px; display: block;">
+                                        <i class="fa-solid fa-info-circle"></i> Tell others about yourself, your background, or what you do
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" class="btn-cancel" onclick="toggleEditMode()">
+                                <i class="fa-solid fa-times"></i> Cancel
+                            </button>
+                            <button type="submit" class="btn-save">
+                                <i class="fa-solid fa-save"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Eco Roots | Inspired by Nature and Tradition</p>
+    </footer>
+
+    <script src="{% static 'js/script.js' %}"></script>
+    <script>
+        function toggleEditMode() {
+            const editFormsOverlay = document.getElementById('edit-forms');
+            
+            if (editFormsOverlay.style.display === 'none' || editFormsOverlay.style.display === '') {
+                editFormsOverlay.style.display = 'flex';
+                document.body.style.overflow = 'hidden'; // Prevent scrolling
+            } else {
+                editFormsOverlay.style.display = 'none';
+                document.body.style.overflow = 'auto'; // Restore scrolling
+            }
+        }
+
+        function clearProfilePicture() {
+            // Set the hidden flag to indicate picture should be cleared
+            document.getElementById('clear-picture-flag').value = 'true';
+            
+            // Hide the current picture preview
+            const currentPictureSection = document.querySelector('.current-picture-section');
+            if (currentPictureSection) {
+                currentPictureSection.style.display = 'none';
+            }
+            
+            // Clear the file input
+            const fileInput = document.querySelector('input[type="file"][name="profile_picture"]');
+            if (fileInput) {
+                fileInput.value = '';
+            }
+            
+            // Show a confirmation message
+            const helpText = document.querySelector('.upload-help-text small');
+            if (helpText) {
+                helpText.innerHTML = '<i class="fa-solid fa-check-circle" style="color: #42b883;"></i> Picture will be removed when you save changes.';
+            }
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('DOMContentLoaded', function() {
+            const overlay = document.getElementById('edit-forms');
+            const modal = document.querySelector('.edit-forms-modal');
+            
+            overlay.addEventListener('click', function(e) {
+                if (e.target === overlay) {
+                    toggleEditMode();
+                }
+            });
+
+            // Prevent modal from closing when clicking inside the modal
+            modal.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        });
+    </script>
+</body>
+</html>

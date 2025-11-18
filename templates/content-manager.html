@@ -1,0 +1,227 @@
+{% load static %}
+
+{% block title %}{% endblock %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Manager | Rooted in Knowledge</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: #f4f5f7;
+            display: flex;
+            height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background: #1E5128;
+            color: #fff;
+            padding-top: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #f9d342;
+        }
+
+        .sidebar a {
+            color: #ddd;
+            padding: 15px 25px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: background 0.3s;
+            font-size: 15px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+           background: #5a8c5a;
+            color: #fff;
+        }
+        .profile-placeholder {
+            text-align: center;
+            margin-top: 20px; 
+            margin-bottom: 30px;
+        }
+
+        .profile-space {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2); 
+            margin: 0 auto 10px auto;
+        }
+
+        .profile-placeholder h3 {
+            color: white;
+            font-size: 35px;
+            margin-top: 0px; 
+            margin-bottom: -5px;
+            text-transform: uppercase;
+            font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+            font-weight: 400;
+        }
+
+                .main {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+        }
+
+        .sort-select {
+    appearance: none;
+    background: #1E5128;
+    color: #fff;
+    font-weight: bold;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    transition: background 0.3s;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.sort-select:hover {
+    background: #5a8c5a;
+}
+
+
+.sort-select {
+    background-image: url("data:image/svg+xml,%3Csvg fill='white' height='14' width='14' viewBox='0 0 20 20'%3E%3Cpath d='M5.516 7.548l4.484 4.484 4.484-4.484 1.516 1.516-6 6-6-6z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 12px;
+    padding-right: 35px;
+}
+
+        .toolbar {
+    display: flex;
+    justify-content: space-between; 
+    align-items: center;
+    background: #fff;
+    padding: 12px 18px;
+    border-radius: 12px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+    margin-top: 20px;
+    gap: 12px;
+}
+
+.toolbar-buttons {
+    display: flex;
+    gap: 12px; 
+}
+
+        .toolbar input[type="text"] {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            outline: none;
+            width: 260px;
+            font-size: 14px;
+        }
+
+        .toolbar .btn {
+            background: #1E5128;
+            color: #fff;
+            font-weight: bold;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            transition: background 0.3s;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .toolbar .btn:hover {
+            background: #5a8c5a;
+        }
+
+    </style>
+</head>
+<body>
+<div class="sidebar">
+<div class="profile-placeholder">
+    {% if profile.profile_picture %}
+        <img src="{{ profile.profile_picture.url }}" alt="Profile Picture" class="profile-space">
+    {% else %}
+        <img src="{% static 'images/default-profile.png' %}" alt="Default Profile" class="profile-space">
+    {% endif %}
+    <h3>{{ admin_username }}</h3> 
+</div>
+        <a href="{% url 'admin_dashboard' %}">
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+        </a>
+        <a href="{% url 'admin_accounts' %}">
+            <i class="fas fa-user-shield"></i> Admin Accounts
+        </a>
+        <a href="{% url 'user_management' %}">
+            <i class="fas fa-users"></i> User Management
+        </a>
+        <a href="{% url 'admin_content_manager' %}" class="active">
+            <i class="fas fa-folder-open"></i> Content Manager
+        </a>
+        <a href="{% url 'performance_analytics' %}" >
+            <i class="fas fa-chart-line"></i> Performance Analytics
+        </a>
+        <a href="{% url 'admin_settings' %}">
+            <i class="fas fa-cogs"></i> Admin Settings
+        </a>
+        <a href="{% url 'logout' %}">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </div>
+
+        <div class="main">
+        <div class="header">
+            <h1> Content Manager </h1>
+        </div>
+
+
+<div class="toolbar">
+    <input type="text" id="searchInput" placeholder="Search">
+
+    <div class="toolbar-buttons">
+        <button type="button" class="btn"><i class="fas fa-plus"></i> Add</button>
+        <!-- <select id="sortOptions" class="btn sort-select">
+            <option>All Activities</option>
+            <option>Recently Added</option>
+            <option>Most Viewed</option>
+            <option>Archived</option>
+        </select> -->
+        <button type="submit" name="delete_selected" class="btn"><i class="fas fa-trash-alt"></i> Delete</button>
+        <button class="btn" type="button"><i class="fas fa-file-alt"></i> Generate Report</button>
+    </div>
+</div>
+
+
+
+</body>
+</html>
+{% endblock %}

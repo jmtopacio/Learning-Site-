@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Slideshows{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">Interactive Slideshows</h1>
+        <p class="hero-subtitle">Explore our collection of engaging visual presentations</p>
+    </div>
+</section>
+
+<!-- Slideshows Grid -->
+<section class="content-section">
+    <div class="container">
+        <div class="content-grid">
+            {% for slideshow in slideshows %}
+            <div class="content-card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ slideshow.title }}</h3>
+                    {% if slideshow.category %}
+                    <span class="badge badge-primary">{{ slideshow.category }}</span>
+                    {% endif %}
+                </div>
+                
+                <p class="card-description">{{ slideshow.description|truncatewords:20 }}</p>
+                
+                <div class="card-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-images"></i>
+                        <span>{{ slideshow.get_slide_count }} slides</span>
+                    </div>
+                    {% if slideshow.auto_advance %}
+                    <div class="meta-item">
+                        <i class="fas fa-clock"></i>
+                        <span>{{ slideshow.slide_duration }}s auto</span>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="card-actions">
+                    <a href="{% url 'slideshow_view' slideshow.id %}" class="btn btn-primary">
+                        <i class="fas fa-play"></i>
+                        View Slideshow
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-images fa-3x"></i>
+                <h3>No slideshows available</h3>
+                <p>Check back later for new content!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+    
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="page-link">&laquo; Previous</a>
+        {% endif %}
+        
+        <span class="page-info">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+        
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="page-link">Next &raquo;</a>
+        {% endif %}
+    {% endif %}
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<section class="pagination-section">
+    <div class="container">
+        <div class="pagination-wrapper">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline">
+                    <i class="fas fa-chevron-left"></i>
+                    Previous
+                </a>
+            {% endif %}
+            
+            <span class="pagination-info">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+            
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline">
+                    Next
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

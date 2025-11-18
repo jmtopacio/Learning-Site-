@@ -1,0 +1,535 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Quizzes{% endblock %}
+
+{% block extra_css %}
+<style>
+.quiz-list-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.hero-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    padding: 2.75rem;
+    background: linear-gradient(135deg, #4f7c4f 0%, #1f4a28 100%);
+    color: white;
+    border-radius: 24px;
+    margin-bottom: 2.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top right, rgba(255,255,255,0.2), transparent 55%);
+    pointer-events: none;
+}
+
+.hero-content {
+    flex: 1;
+    min-width: 260px;
+    z-index: 1;
+}
+
+.hero-eyebrow {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.25rem;
+    opacity: 0.75;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.hero-section h1 {
+    font-family: "Playfair Display", serif;
+    font-size: 2.6rem;
+    margin-bottom: 1rem;
+    font-weight: 700;
+}
+
+.hero-section p {
+    font-size: 1.05rem;
+    opacity: 0.9;
+    max-width: 520px;
+    line-height: 1.6;
+}
+
+.hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.hero-stat {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 16px;
+    padding: 1rem 1.5rem;
+    min-width: 140px;
+}
+
+.hero-stat span {
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+
+.hero-stat strong {
+    display: block;
+    font-size: 2rem;
+    margin-top: 0.5rem;
+    font-weight: 700;
+}
+
+.hero-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 220px;
+    z-index: 1;
+}
+
+.quiz-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    background: #f8f9fa;
+    border: 1px solid #e5e8ec;
+    border-radius: 16px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.toolbar-info {
+    color: #2f4f2f;
+    font-weight: 600;
+}
+
+.toolbar-pagination {
+    color: #6c757d;
+    font-size: 0.95rem;
+}
+
+.quiz-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.75rem;
+    margin-bottom: 3rem;
+}
+
+.quiz-card {
+    background: white;
+    border-radius: 20px;
+    padding: 1.75rem;
+    border: 1px solid #edf1ee;
+    box-shadow: 0 20px 35px rgba(31, 69, 54, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    position: relative;
+    min-height: 100%;
+    overflow: hidden;
+}
+
+.quiz-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(90, 140, 90, 0.08), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.quiz-card:hover::after {
+    opacity: 1;
+}
+
+.quiz-card__header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.quiz-card__header h3 {
+    margin: 0 0 0.35rem 0;
+    font-family: "Playfair Display", serif;
+    color: #1f2d3b;
+}
+
+.quiz-card__header p {
+    margin: 0;
+    color: #5c6770;
+    line-height: 1.5;
+}
+
+.difficulty-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.difficulty-beginner { background: #e8f6ef; color: #237a4d; }
+.difficulty-intermediate { background: #fff8e5; color: #b8860b; }
+.difficulty-advanced { background: #fdeaea; color: #b0303b; }
+
+.quiz-card__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 0.75rem;
+}
+
+.stat {
+    background: #f6f8f7;
+    border-radius: 14px;
+    padding: 0.85rem 1rem;
+    text-align: center;
+}
+
+.stat-label {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #607268;
+    margin-bottom: 0.25rem;
+}
+
+.stat-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #213b2a;
+}
+
+.quiz-card__progress {
+    background: #f2faf3;
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    border-left: 4px solid #4f9362;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.progress-label {
+    font-size: 0.85rem;
+    color: #406345;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.progress-values {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    color: #2b4d33;
+}
+
+.progress-values strong {
+    font-size: 1.35rem;
+}
+
+.quiz-card__footer {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.85rem 1.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    border: none;
+    font-family: "Open Sans", sans-serif;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #2c7a4b 0%, #49b16d 100%);
+    color: white;
+    box-shadow: 0 8px 20px rgba(46, 125, 83, 0.35);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+}
+
+.btn-light {
+    background: white;
+    color: #1f4a28;
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+.btn-outline {
+    background: transparent;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.5);
+}
+
+.btn-link {
+    background: transparent;
+    color: #2c7a4b;
+    border: 1px dashed rgba(44, 122, 75, 0.5);
+}
+
+.btn-link:hover {
+    background: rgba(44, 122, 75, 0.08);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #545b62;
+}
+
+.no-quizzes {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #6c757d;
+}
+
+.no-quizzes h3 {
+    font-family: "Playfair Display", serif;
+    color: #495057;
+    margin-bottom: 1rem;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2rem;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: 16px;
+    border: 1px solid #e6ece7;
+}
+
+.page-link {
+    color: #2c7a4b;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: all 0.25s ease;
+}
+
+.page-link:hover {
+    background: #2c7a4b;
+    color: #fff;
+}
+
+.page-info {
+    color: #6c757d;
+    font-weight: 500;
+}
+
+@media (max-width: 900px) {
+    .hero-section {
+        padding: 2rem;
+    }
+
+    .hero-section h1 {
+        font-size: 2.2rem;
+    }
+
+    .hero-actions {
+        width: 100%;
+        flex-direction: row;
+        justify-content: flex-start;
+    }
+
+    .hero-actions .btn {
+        flex: 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .quiz-list-container {
+        padding: 1.25rem;
+    }
+
+    .quiz-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .quiz-card__header {
+        flex-direction: column;
+    }
+
+    .quiz-toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quiz-list-container">
+    <section class="hero-section">
+        <div class="hero-content">
+            <span class="hero-eyebrow">Interactive Challenges</span>
+            <h1><i class="fas fa-brain"></i> Available Quizzes</h1>
+            <p>Test your knowledge with our interactive quizzes on sustainable living and traditional crafts. Track progress, retake quizzes, and challenge friends.</p>
+            
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span>Total quizzes</span>
+                    <strong>{{ total_quizzes }}</strong>
+                </div>
+                {% if user.is_authenticated %}
+                <div class="hero-stat">
+                    <span>Quizzes completed</span>
+                    <strong>{{ user_attempt_stats.completed_quizzes|default:0 }}</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Avg. score</span>
+                    <strong>{{ user_attempt_stats.avg_score|default:0|floatformat:0 }} pts</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Avg. grade</span>
+                    <strong>{{ user_attempt_stats.avg_percentage|default:0|floatformat:0 }}%</strong>
+                </div>
+                {% if user_profile %}
+                <div class="hero-stat">
+                    <span>Personal best</span>
+                    <strong>{{ user_profile.quiz_score }} pts</strong>
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="hero-stat">
+                    <span>Track progress</span>
+                    <strong>Login to unlock</strong>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="hero-actions">
+            <a href="{% url 'interactive_media_home' %}" class="btn btn-light">
+                <i class="fas fa-compass"></i> Interactive Hub
+            </a>
+            <a href="{% url 'mini_game' %}" class="btn btn-outline">
+                <i class="fas fa-gamepad"></i> Play Mini-Game
+            </a>
+        </div>
+    </section>
+
+    <section class="quiz-toolbar">
+        <div class="toolbar-info">
+            Browse {{ total_quizzes }} curated quizzes{% if user.is_authenticated %}, {{ user.first_name|default:user.username }}{% endif %}.
+        </div>
+        <div class="toolbar-pagination">
+            Page {{ current_page }} of {{ total_pages }}
+        </div>
+    </section>
+
+    <div class="quiz-grid">
+        {% for quiz in quizzes %}
+        <article class="quiz-card">
+            <div class="quiz-card__header">
+                <div>
+                    <h3>{{ quiz.title }}</h3>
+                    <p>{{ quiz.description|default:"This quiz is waiting for its first challengers."|truncatewords:26 }}</p>
+                </div>
+                <span class="difficulty-badge difficulty-{{ quiz.difficulty_level }}">
+                    {{ quiz.get_difficulty_level_display }}
+                </span>
+            </div>
+
+            <div class="quiz-card__stats">
+                <div class="stat">
+                    <span class="stat-label">Questions</span>
+                    <span class="stat-value">{{ quiz.get_total_questions }}</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Time</span>
+                    <span class="stat-value">{{ quiz.time_limit }}m</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Max score</span>
+                    <span class="stat-value">{{ quiz.get_max_score }}</span>
+                </div>
+            </div>
+
+            {% if user.is_authenticated and quiz.user_best_attempt %}
+            <div class="quiz-card__progress">
+                <span class="progress-label">Your best attempt</span>
+                <div class="progress-values">
+                    <strong>{{ quiz.user_best_attempt.score }}/{{ quiz.user_best_attempt.max_score }}</strong>
+                    <span>({{ quiz.user_best_attempt.percentage_score }}%)</span>
+                </div>
+                <small>Completed {{ quiz.user_best_attempt.completed_at|date:"M d, Y" }}</small>
+            </div>
+            {% endif %}
+
+            <div class="quiz-card__footer">
+                {% if user.is_authenticated %}
+                <a href="{% url 'take_quiz' quiz.id %}" class="btn btn-primary">
+                    <i class="fas fa-play"></i>
+                    {% if quiz.user_best_attempt %}Retake Quiz{% else %}Take Quiz{% endif %}
+                </a>
+                {% if quiz.user_best_attempt %}
+                <a href="{% url 'quiz_result' quiz.user_best_attempt.id %}" class="btn btn-link">
+                    <i class="fas fa-chart-line"></i> View result
+                </a>
+                {% endif %}
+                {% else %}
+                <a href="{% url 'login' %}" class="btn btn-secondary">
+                    <i class="fas fa-sign-in-alt"></i> Login to Take Quiz
+                </a>
+                {% endif %}
+            </div>
+        </article>
+        {% empty %}
+        <div class="no-quizzes">
+            <h3>No quizzes available</h3>
+            <p>Check back later for new quizzes!</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="page-link">&laquo; Previous</a>
+        {% endif %}
+        
+        <span class="page-info">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+        
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="page-link">Next &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

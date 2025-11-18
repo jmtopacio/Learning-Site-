@@ -1,0 +1,545 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="miniGameWrapper" data-is-authenticated="{{ user.is_authenticated|yesno:'true,false' }}" style="text-align:center; margin-top:50px;">
+
+    <!-- TIMER -->
+    <div id="timer" style="font-size:18px; margin-bottom:15px;">Time: 00:00</div>
+    <div id="scoreMessage" class="score-toast" style="display:none;"></div>
+    <div id="leaveWarning" class="leave-warning" role="status" aria-live="polite">
+        Finish your current puzzle or confirm navigation to leave the mini-game.
+    </div>
+
+    <section id="gameIntro" class="game-intro" aria-live="polite">
+        <h2><i class="fas fa-gamepad"></i> Crossword Mini-Game</h2>
+        <p>Select your pace, find every word, and climb through all levels. Click start when you’re ready—the timer won’t begin until you solve the first word.</p>
+        <button id="startGameBtn" class="start-btn">
+            <i class="fas fa-play"></i> Start Mini-Game
+        </button>
+    </section>
+    <!-- Difficulty Buttons -->
+    <div id="difficultyButtons" style="margin:20px;">
+        {% for level in levels %}
+            <button class="difficulty-btn"
+                data-size="{{ level.grid_size }}"
+                data-difficulty="{{ level.difficulty }}"
+                style="padding:12px 25px; margin:10px;
+                       background:#1E5128; color:white;
+                       border:none; border-radius:8px;
+                       cursor:pointer; font-size:16px;">
+                {{ level.difficulty }}
+            </button>
+        {% endfor %}
+    </div>
+
+    <!-- Crossword Grid -->
+    <div id="gridContainer" 
+         style="margin-top:30px; display:grid; gap:2px; justify-content:center;">
+    </div>
+
+    <!-- Answers Display -->
+    <div id="answersContainer" 
+         style="margin-top:20px; display:flex; flex-direction:column; gap:10px; max-width:320px; margin-left:auto; margin-right:auto;">
+        <div id="answersRow1" style="display:flex; justify-content:space-between;"></div>
+        <div id="answersRow2" style="display:flex; justify-content:space-between;"></div>
+    </div>
+</div>
+
+{{ levels|json_script:"levels-data" }}
+
+<style>
+/* your previous styles */
+@keyframes shake { 0%{transform:translateX(0px);}20%{transform:translateX(-5px);}40%{transform:translateX(5px);}60%{transform:translateX(-5px);}80%{transform:translateX(5px);}100%{transform:translateX(0px);} }
+.shake { animation: shake 0.5s; }
+
+.correct-word { background-color: red !important; color:white !important; transition:0.2s; }
+
+button.locked { background:#555 !important; cursor:not-allowed !important; }
+
+.score-toast {
+    display: inline-block;
+    background: #e0f5e9;
+    color: #1E5128;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+}
+
+.score-toast.error {
+    background: #fdecea;
+    color: #c0392b;
+}
+
+.score-toast.info {
+    background: #e8f1fb;
+    color: #0a58ca;
+}
+
+.leave-warning {
+    position: fixed;
+    top: 90px;
+    right: 24px;
+    background: #fff3cd;
+    color: #664d03;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    border: 1px solid #ffe69c;
+    display: none;
+    z-index: 2000;
+}
+
+.game-intro {
+    background: #f4fbf5;
+    border: 1px solid #d8eadc;
+    border-radius: 18px;
+    padding: 1.5rem;
+    margin: 1.5rem auto 2rem;
+    max-width: 540px;
+    box-shadow: 0 20px 40px rgba(25, 55, 32, 0.08);
+    transition: opacity 0.3s ease, transform 0.3s ease, max-height 0.4s ease;
+    overflow: hidden;
+}
+
+.game-intro.started {
+    opacity: 0;
+    max-height: 0;
+    transform: translateY(-12px);
+    pointer-events: none;
+    margin: 0 auto;
+}
+
+.game-intro h2 {
+    margin-bottom: 0.5rem;
+    color: #1E5128;
+    font-family: "Playfair Display", serif;
+}
+
+.game-intro p {
+    margin-bottom: 1.25rem;
+    color: #4c5a4f;
+    line-height: 1.5;
+}
+
+.start-btn {
+    background: linear-gradient(135deg, #2c7a4b 0%, #49b16d 100%);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 0.9rem 1.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 25px rgba(46, 125, 83, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.start-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.start-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+</style>
+
+<script>
+const LEVELS = JSON.parse(document.getElementById("levels-data").textContent);
+const gameWrapper = document.getElementById("miniGameWrapper");
+const gridContainer = document.getElementById("gridContainer");
+const buttons = document.querySelectorAll(".difficulty-btn");
+const scoreMessage = document.getElementById("scoreMessage");
+const startGameBtn = document.getElementById("startGameBtn");
+const introPanel = document.getElementById("gameIntro");
+const isAuthenticated = gameWrapper && gameWrapper.dataset.isAuthenticated === "true";
+const saveScoreUrl = "{% url 'mini_game_save_score' %}";
+const AUTO_ADVANCE_DELAY = 1200;
+
+let tileSize = 0;
+let dragging = false;
+let selectedTiles = [];
+let currentLevel = null;
+
+let timerStarted = false;
+let timerInterval = null;
+let seconds = 0;
+
+// ⛔ Prevent leaving during game
+let gameActive = false;
+let hasStartedGame = false;
+
+// -------------------------
+//  LEAVE WARNING (TOP POPUP)
+// -------------------------
+function showLeaveWarning(){
+    let w = document.getElementById("leaveWarning");
+    if(!w) return;
+    w.style.display = "block";
+    setTimeout(()=>{ w.style.display = "none"; }, 2500);
+}
+
+// Block clicks on in-game links & buttons except difficulty buttons
+document.addEventListener("click", function(e){
+    const el = e.target.closest("a, button");
+
+    if(!el) return;
+
+    const isDifficultyButton = el.classList.contains("difficulty-btn");
+    const isHeaderNavLink = Boolean(el.closest("header nav"));
+    const allowNavigation = el.dataset.allowNavigation === "true";
+
+    if (gameActive && !isDifficultyButton && !isHeaderNavLink && !allowNavigation) {
+        e.preventDefault();
+        showLeaveWarning();
+    }
+});
+
+// Browser BACK / REFRESH warning
+window.addEventListener("beforeunload", function (e) {
+    if (!gameActive) return;
+    e.preventDefault();
+    e.returnValue = "";
+});
+
+// -------------------------
+// TIMER FUNCTIONS
+// -------------------------
+function startTimer(){
+    if(timerStarted) return;
+    timerStarted = true;
+    timerInterval = setInterval(()=>{
+        seconds++;
+        let mins = Math.floor(seconds/60);
+        let secs = seconds % 60;
+        document.getElementById("timer").textContent = 
+            `Time: ${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+    }, 1000);
+}
+
+function resetTimer(){
+    clearInterval(timerInterval);
+    timerStarted = false;
+    seconds = 0;
+    document.getElementById("timer").textContent = "Time: 00:00";
+}
+
+function stopTimer(){
+    clearInterval(timerInterval);
+    timerStarted = false;
+}
+
+// -------------------------
+// GRID & WORD GENERATION
+// -------------------------
+function createGrid(size){
+    gridContainer.innerHTML = "";
+    tileSize = Math.floor(320 / size);
+    gridContainer.style.gridTemplateColumns = `repeat(${size}, ${tileSize}px)`;
+    gridContainer.style.gridTemplateRows = `repeat(${size}, ${tileSize}px)`;
+
+    for (let i=0; i<size*size; i++){
+        let tile = document.createElement("div");
+        tile.dataset.index = i;
+        tile.dataset.letter = "";
+        tile.style.width = tileSize + "px";
+        tile.style.height = tileSize + "px";
+        tile.style.border = "1px solid #333";
+        tile.style.display = "flex";
+        tile.style.alignItems = "center";
+        tile.style.justifyContent = "center";
+        tile.style.fontSize = (tileSize / 2.5) + "px";
+        tile.style.background = "#f0f0f0";
+        tile.style.userSelect = "none";
+
+        gridContainer.appendChild(tile);
+
+        tile.addEventListener("mousedown", startDrag);
+        tile.addEventListener("mouseenter", dragEnter);
+        tile.addEventListener("mouseup", endDrag);
+
+        tile.addEventListener("touchstart", startDrag);
+        tile.addEventListener("touchmove", dragEnterTouch);
+        tile.addEventListener("touchend", endDrag);
+    }
+}
+
+function placeWordsRandom(words, size){
+    const tiles = gridContainer.children;
+
+    for (let t of tiles){
+        t.textContent = "";
+        t.dataset.letter = "";
+        t.classList.remove("correct-word");
+        t.style.background = "#f0f0f0";
+    }
+
+    function canPlaceWord(word, row, col, direction){
+        for (let i=0; i<word.length; i++){
+            let r = direction==="vertical" ? row+i : row;
+            let c = direction==="horizontal" ? col+i : col;
+            if(r>=size || c>=size) return false;
+            let idx = r*size + c;
+            if(tiles[idx].dataset.letter && tiles[idx].dataset.letter !== word[i].toUpperCase()){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function placeWord(word,row,col,direction){
+        for (let i=0; i<word.length; i++){
+            let r = direction==="vertical" ? row+i : row;
+            let c = direction==="horizontal" ? col+i : col;
+            let idx = r*size + c;
+            tiles[idx].textContent = word[i].toUpperCase();
+            tiles[idx].dataset.letter = word[i].toUpperCase();
+        }
+    }
+
+    words.forEach(word=>{
+        word = word.trim();
+        let placed = false;
+        for (let attempts=0; attempts<300 && !placed; attempts++){
+            let direction = Math.random()>0.5 ? "horizontal" : "vertical";
+            let maxRow = direction==="vertical" ? size-word.length : size-1;
+            let maxCol = direction==="horizontal" ? size-word.length : size-1;
+            let row = Math.floor(Math.random() * (maxRow+1));
+            let col = Math.floor(Math.random() * (maxCol+1));
+            if(canPlaceWord(word,row,col,direction)){
+                placeWord(word,row,col,direction);
+                placed = true;
+            }
+        }
+    });
+
+    fillRandomLetters(size);
+}
+
+function fillRandomLetters(size){
+    const tiles = gridContainer.children;
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    for (let i=0; i<tiles.length; i++){
+        if(tiles[i].dataset.letter === ""){
+            let rand = alphabet[Math.floor(Math.random() * alphabet.length)];
+            tiles[i].dataset.letter = rand;
+            tiles[i].textContent = rand;
+        }
+    }
+}
+
+function displayAnswers(words){
+    const row1 = document.getElementById("answersRow1");
+    const row2 = document.getElementById("answersRow2");
+    row1.innerHTML = "";
+    row2.innerHTML = "";
+
+    const half = Math.ceil(words.length/2);
+    words.slice(0, half).forEach(w=>{
+        let div = document.createElement("div");
+        div.textContent = w.toUpperCase();
+        div.dataset.word = w.toUpperCase();
+        div.style.textAlign = "center";
+        div.style.flex = "1";
+        row1.appendChild(div);
+    });
+    words.slice(half).forEach(w=>{
+        let div = document.createElement("div");
+        div.textContent = w.toUpperCase();
+        div.dataset.word = w.toUpperCase();
+        div.style.textAlign = "center";
+        div.style.flex = "1";
+        row2.appendChild(div);
+    });
+}
+
+// -------------------------
+// WORD DRAGGING
+// -------------------------
+function startDrag(e){ dragging=true; selectedTiles=[]; addTile(e.currentTarget); }
+function dragEnter(e){ if(dragging) addTile(e.currentTarget); }
+function dragEnterTouch(e){ 
+    let t=e.touches[0]; 
+    let elem=document.elementFromPoint(t.clientX,t.clientY); 
+    if(elem && elem.parentNode===gridContainer) addTile(elem);
+}
+function addTile(tile){ if(!selectedTiles.includes(tile)) selectedTiles.push(tile); }
+
+function endDrag(){
+    if(!dragging) return;
+    dragging=false;
+
+    if(!timerStarted) startTimer();
+
+    let formedWord = selectedTiles.map(t => t.dataset.letter).join("");
+    let levelWords = currentLevel.words.map(w => w.toUpperCase());
+    let correct = levelWords.includes(formedWord.toUpperCase());
+
+    if(correct){
+        selectedTiles.forEach(t=>t.classList.add("correct-word"));
+        highlightFoundWord(formedWord);
+        checkLevelComplete();
+    } else {
+        selectedTiles.forEach(t=>{
+            t.classList.remove("shake");
+            void t.offsetWidth;
+            t.classList.add("shake");
+        });
+        setTimeout(()=>{selectedTiles.forEach(t=>t.classList.remove("shake"));},500);
+    }
+    selectedTiles=[];
+}
+
+function highlightFoundWord(word){
+    const answerDivs = document.querySelectorAll("[data-word]");
+    answerDivs.forEach(div=>{
+        if(div.dataset.word===word.toUpperCase()){
+            div.classList.add("correct-word");
+        }
+    });
+}
+
+function checkLevelComplete(){
+    const answerDivs = document.querySelectorAll("[data-word]");
+    const allFound = Array.from(answerDivs).every(div=>div.classList.contains("correct-word"));
+    if(allFound){
+        stopTimer();
+        unlockNextLevel();
+        gameActive = false;   // 🔓 SAFE TO LEAVE NOW
+        submitScore().finally(autoAdvanceLevel);
+    }
+}
+
+function unlockLevelButton(index){
+    if(index < 0 || index >= buttons.length) return;
+    buttons[index].classList.remove("locked");
+    buttons[index].disabled = false;
+}
+
+function unlockNextLevel(){
+    const currentIndex = LEVELS.findIndex(l=>l.difficulty===currentLevel.difficulty);
+    const nextIndex = currentIndex +1;
+    unlockLevelButton(nextIndex);
+}
+
+function setActiveButton(btn){
+    buttons.forEach(b=>b.style.background="#1E5128");
+    btn.style.background="#388E3C";
+}
+
+// Difficulty Button Click
+buttons.forEach((button)=>{
+    button.classList.add("locked");
+    button.disabled = true;
+
+    button.addEventListener("click", ()=>{
+        if(button.disabled) return;
+
+        gameActive = true;   // ▶ GAME BEGINS
+
+        currentLevel = LEVELS.find(l=>l.difficulty===button.dataset.difficulty);
+        resetTimer();
+        createGrid(currentLevel.grid_size);
+        placeWordsRandom(currentLevel.words, currentLevel.grid_size);
+        displayAnswers(currentLevel.words);
+        setActiveButton(button);
+    });
+});
+
+if(startGameBtn){
+    startGameBtn.addEventListener("click", ()=>{
+        if(hasStartedGame || !buttons.length) return;
+        hasStartedGame = true;
+        startGameBtn.disabled = true;
+        if(introPanel){
+            introPanel.classList.add("started");
+        }
+        unlockLevelButton(0);
+        buttons[0].click();
+    });
+}
+
+function getCsrfToken() {
+    const name = 'csrftoken=';
+    const decoded = decodeURIComponent(document.cookie || '');
+    const parts = decoded.split(';');
+    for (let part of parts) {
+        const trimmed = part.trim();
+        if (trimmed.startsWith(name)) {
+            return trimmed.substring(name.length);
+        }
+    }
+    return '';
+}
+
+function showScoreMessage(message, type='success') {
+    if(!scoreMessage) return;
+    scoreMessage.textContent = message;
+    scoreMessage.classList.remove('error', 'info');
+    if(type === 'error') {
+        scoreMessage.classList.add('error');
+    } else if (type === 'info') {
+        scoreMessage.classList.add('info');
+    }
+    scoreMessage.style.display = 'inline-block';
+    setTimeout(() => {
+        scoreMessage.style.display = 'none';
+    }, 4000);
+}
+
+function submitScore() {
+    if(!currentLevel) return Promise.resolve();
+    if(!isAuthenticated) {
+        showScoreMessage("Log in to save your mini-game score.", 'info');
+        return Promise.resolve();
+    }
+    return fetch(saveScoreUrl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCsrfToken(),
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+            difficulty: currentLevel.difficulty,
+            time_seconds: seconds
+        })
+    })
+    .then(response => response.json().then(data => ({ ok: response.ok, data })))
+    .then(({ ok, data }) => {
+        if(!ok || !data.success) {
+            throw new Error(data.error || 'Could not save score.');
+        }
+        const msg = data.is_new_best
+            ? `New best mini-game score! ${data.points} pts`
+            : `Score saved: ${data.points} pts`;
+        showScoreMessage(msg, 'success');
+    })
+    .catch(err => {
+        showScoreMessage(err.message || 'Unable to save score.', 'error');
+    });
+}
+
+function autoAdvanceLevel() {
+    if(!currentLevel) return;
+    const idx = LEVELS.findIndex(l => l.difficulty === currentLevel.difficulty);
+    if(idx === -1) return;
+    const nextBtn = buttons[idx + 1];
+    if(nextBtn) {
+        showScoreMessage("Great job! Loading next level...", 'info');
+        setTimeout(() => nextBtn.click(), AUTO_ADVANCE_DELAY);
+    } else {
+        showScoreMessage("You completed all mini-game levels!", 'success');
+    }
+}
+</script>
+
+{% endblock %}

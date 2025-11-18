@@ -1,0 +1,90 @@
+
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In | Minasa Festival</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="nav-left">
+                <i class="fa-solid fa-leaf"></i> Eco Roots
+            </div>
+            <ul class="nav-center">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'lessons' %}">Lessons</a></li>
+                <!-- <li><a href="{% url 'contact' %}">Contact</a></li> -->
+            </ul>
+            <div class="nav-right">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'profile' %}" class="btn"><i class="fa-solid fa-user"></i> Profile</a>
+                    <a href="{% url 'logout' %}" class="btn"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn"><i class="fa-solid fa-right-to-bracket"></i> Log In</a>
+                    <a href="{% url 'signup' %}" class="btn"><i class="fa-solid fa-user-plus"></i> Sign Up</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="login-container">
+            <h1></i> LOG IN </h1>
+            
+            <!-- Display messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+<form method="post" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off">
+    {% csrf_token %}
+    
+    <input type="text" style="display:none">
+    <input type="password" style="display:none">
+
+    <div class="form-group">
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        <input type="text" id="{{ form.username.id_for_label }}" name="{{ form.username.name }}" placeholder="Enter your username" autocomplete="off" required>
+    </div>
+    <div class="form-group">
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        <div class="password-field">
+            <input type="password" id="{{ form.password.id_for_label }}" name="{{ form.password.name }}" placeholder="Enter your password" autocomplete="new-password" required>
+            <i class="fa-solid fa-eye password-toggle" onclick="togglePassword('{{ form.password.id_for_label }}', this)"></i>
+        </div>
+    </div>
+    <button type="submit" class="btn-login">Log In</button>
+</form>
+
+            <div class="extra-links">
+                <p>Don’t have an account? <a href="{% url 'signup' %}">Sign Up</a></p>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        function togglePassword(fieldId, icon) {
+            const passwordField = document.getElementById(fieldId);
+            const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordField.setAttribute('type', type);
+            
+            // Toggle icon
+            if (type === 'text') {
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+    </script>
+</body>
+</html>

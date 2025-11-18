@@ -1,0 +1,419 @@
+{% load static %}
+{% block title %}{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Settings | Rooted in Knowledge</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: #f4f5f7;
+            display: flex;
+            height: 100vh;
+            overflow-y: hidden;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #1E5128;
+            color: #fff;
+            padding-top: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #f9d342;
+        }
+
+        .sidebar a {
+            color: #ddd;
+            padding: 15px 25px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: background 0.3s;
+            font-size: 15px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #5a8c5a;
+            color: #fff;
+        }
+
+        .profile-placeholder {
+            text-align: center;
+            margin-top: 20px; 
+            margin-bottom: 30px;
+        }
+
+        .profile-space {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2); 
+            margin: 0 auto 10px auto;
+        }
+
+        .profile-placeholder h3 {
+            color: white;
+            font-size: 35px;
+            margin-top: 0px; 
+            margin-bottom: -5px;
+            text-transform: uppercase;
+            font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+            font-weight: 400;
+        }
+
+        .content {
+            flex: 1;
+            padding: 40px;
+            background: #f4f5f7;
+            overflow-y: auto;
+        }
+
+        .settings-container {
+            max-width: 700px;
+            background: #fff;
+            margin: 0 auto;
+            margin-top: 20px;
+            border-radius: 12px;
+            padding: 30px 40px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            min-height: 480px; 
+        }
+
+        .settings-container h2 {
+            color: #1E5128;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            background: #e5e5e5;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #1E5128;
+            transition: 0.3s;
+            font-size: 15px;
+        }
+
+        .tab-btn:hover {
+            background: #cde3cd;
+        }
+
+        .tab-btn.active {
+            background: #1E5128;
+            color: white;
+        }
+
+        .settings-form {
+            width: 100%;
+        }
+
+        .settings-form label {
+            display: block;
+            margin-top: 15px;
+            font-weight: 600;
+            color: #222;
+        }
+
+        .settings-form input[type="text"],
+        .settings-form input[type="email"],
+        .settings-form input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .settings-form input[type="text"]:focus,
+        .settings-form input[type="email"]:focus,
+        .settings-form input[type="password"]:focus {
+            border-color: #1E5128;
+            box-shadow: 0 0 5px rgba(30, 81, 40, 0.3);
+            outline: none;
+        }
+
+        .profile-upload {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .profile-upload img {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #1E5128;
+        }
+
+        .profile-upload input {
+            display: none;
+        }
+
+        .upload-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            width: 98.5%;
+            margin-top: 10px;
+            background: #1E5128;
+            color: #fff !important; 
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        .upload-label i {
+            color: #fff !important; 
+            font-size: 16px;
+        }
+
+        .upload-label:hover {
+            background: #2f7038;
+            transform: translateY(-1px);
+        }
+
+        .save-btn {
+            display: block;
+            width: 103.7%;
+            background: #1E5128;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .save-btn:hover {
+            background: #5a8c5a;
+        }
+
+        .main {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+        }
+
+        /* ✅ Message Styling */
+        .message-container {
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="profile-placeholder">
+        {% if profile.profile_picture %}
+            <img src="{{ profile.profile_picture.url }}" alt="Profile Picture" class="profile-space">
+        {% else %}
+            <img src="{% static 'images/default-profile.png' %}" alt="Default Profile" class="profile-space">
+        {% endif %}
+        <h3>{{ admin_username }}</h3> 
+    </div>
+
+    <a href="{% url 'admin_dashboard' %}">
+        <i class="fas fa-tachometer-alt"></i> Dashboard
+    </a>
+    <a href="{% url 'admin_accounts' %}">
+        <i class="fas fa-user-shield"></i> Admin Accounts
+    </a>
+    <a href="{% url 'user_management' %}">
+        <i class="fas fa-users"></i> User Management
+    </a>
+    <a href="{% url 'admin_content_manager' %}">
+        <i class="fas fa-folder-open"></i> Content Manager
+    </a>
+    <a href="{% url 'performance_analytics' %}">
+        <i class="fas fa-chart-line"></i> Performance Analytics
+    </a>
+    <a href="{% url 'admin_settings' %}" class="active">
+        <i class="fas fa-cogs"></i> Admin Settings
+    </a>
+    <a href="{% url 'logout' %}">
+        <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+</div>
+
+<div class="main">
+    <div class="header">
+        <h1>Admin Settings</h1>
+    </div>
+
+    <div class="content">
+        <div class="settings-container">
+
+            <!-- ✅ Message display -->
+            {% if messages %}
+            <div class="message-container">
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'success' %}alert-success{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <!-- ✅ End of message display -->
+
+            <div class="tab-buttons">
+                <button class="tab-btn active" id="personal-tab">Personal Information</button>
+                <button class="tab-btn" id="password-tab">Password Settings</button>
+            </div>
+
+            <form class="settings-form" id="personal-form" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="profile-upload">
+                    <img src="{% if user.userprofile.profile_picture %}{{ user.userprofile.profile_picture.url }}{% else %}{% static 'images/default-profile.png' %}{% endif %}" 
+                         alt="Profile Picture" id="profilePreview">
+                    <label for="profilePic" class="upload-label"><i class="fa fa-upload"></i> Upload Picture</label>
+                    <input type="file" id="profilePic" name="profile_picture" accept="image/*">
+                </div>
+
+                <label>Username</label>
+                <input type="text" name="username" value="{{ user.username }}" placeholder="Enter Username">
+
+                <label>Email Address</label>
+                <input type="email" name="email" value="{{ user.email }}" placeholder="Enter Email">
+
+                <button type="submit" class="save-btn">Save Changes</button>
+            </form>
+
+<form class="settings-form" id="password-form" method="POST" style="display: none;" autocomplete="off">
+    {% csrf_token %}
+    <label>Current Password</label>
+    <input type="password" name="current_password" placeholder="Enter Current Password" required autocomplete="new-password">
+
+    <label>New Password</label>
+    <div style="position: relative;">
+        <input type="password" name="new_password" id="new_password" placeholder="Enter New Password" required autocomplete="new-password">
+        <i class="fa fa-eye" id="toggleNewPass" style="position: absolute; right: -15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #777;"></i>
+    </div>
+
+    <label>Confirm New Password</label>
+    <div style="position: relative;">
+        <input type="password" name="confirm_password" id="confirm_password" placeholder="Confirm New Password" required autocomplete="new-password">
+        <i class="fa fa-eye" id="toggleConfirmPass" style="position: absolute; right: -15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #777;"></i>
+    </div>
+
+    <button type="submit" class="save-btn">Update Password</button>
+</form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('profilePic').addEventListener('change', function(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById('profilePreview');
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+const personalTab = document.getElementById('personal-tab');
+const passwordTab = document.getElementById('password-tab');
+const personalForm = document.getElementById('personal-form');
+const passwordForm = document.getElementById('password-form');
+
+personalTab.addEventListener('click', () => {
+    personalForm.style.display = 'block';
+    passwordForm.style.display = 'none';
+    personalTab.classList.add('active');
+    passwordTab.classList.remove('active');
+});
+
+passwordTab.addEventListener('click', () => {
+    personalForm.style.display = 'none';
+    passwordForm.style.display = 'block';
+    passwordTab.classList.add('active');
+    personalTab.classList.remove('active');
+});
+
+
+const toggleNewPass = document.getElementById('toggleNewPass');
+const newPass = document.getElementById('new_password');
+toggleNewPass.addEventListener('click', () => {
+    const isPassword = newPass.getAttribute('type') === 'password';
+    newPass.setAttribute('type', isPassword ? 'text' : 'password');
+    toggleNewPass.classList.toggle('fa-eye-slash', isPassword);
+    toggleNewPass.classList.toggle('fa-eye', !isPassword);
+});
+
+
+const toggleConfirmPass = document.getElementById('toggleConfirmPass');
+const confirmPass = document.getElementById('confirm_password');
+toggleConfirmPass.addEventListener('click', () => {
+    const isPassword = confirmPass.getAttribute('type') === 'password';
+    confirmPass.setAttribute('type', isPassword ? 'text' : 'password');
+    toggleConfirmPass.classList.toggle('fa-eye-slash', isPassword);
+    toggleConfirmPass.classList.toggle('fa-eye', !isPassword);
+});
+</script>
+
+</body>
+</html>
+{% endblock %}

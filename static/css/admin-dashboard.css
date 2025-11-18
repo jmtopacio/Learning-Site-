@@ -1,0 +1,42 @@
+body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    display: flex;
+    height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: #2f4f2f;
+    color: #fff;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar h2 {
+    margin: 0 0 1rem;
+    font-size: 1.2rem;
+    text-align: center;
+}
+
+.sidebar a {
+    color: #fff;
+    text-decoration: none;
+    padding: 10px;
+    border-radius: 6px;
+    margin: 5px 0;
+    display: block;
+    transition: 0.3s;
+}
+
+.sidebar a:hover {
+    background: #3e2e1f;
+}
+
+.main-content {
+    flex: 1;
+    background: #fdfaf6;
+    padding: 20px;
+    overflow-y: auto;
+}

@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Videos{% endblock %}
+
+{% block extra_css %}
+<style>
+.video-overlay .play-button {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+}
+
+.video-overlay .play-button:hover {
+    transform: scale(1.05);
+}
+
+.video-overlay .play-button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+.video-lightbox {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: rgba(8, 8, 8, 0.88);
+    z-index: 1200;
+}
+
+.video-lightbox.is-visible {
+    display: flex;
+}
+
+.video-lightbox__dialog {
+    position: relative;
+    width: min(960px, 100%);
+    border-radius: 18px;
+    overflow: hidden;
+    background: #030303;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+}
+
+.video-lightbox__player {
+    position: relative;
+    padding-top: 56.25%;
+    background: #000;
+}
+
+.video-lightbox__player iframe,
+.video-lightbox__player video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.video-lightbox__close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+    z-index: 5;
+}
+
+.video-lightbox__close:hover {
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.video-lightbox__close:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+.video-lightbox__info {
+    padding: 1.5rem;
+    color: #f5f5f5;
+    background: linear-gradient(180deg, rgba(3, 3, 3, 0.95), rgba(3, 3, 3, 0.75));
+}
+
+.video-lightbox__title {
+    margin: 0 0 0.75rem;
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.video-lightbox__description {
+    margin: 0;
+    line-height: 1.6;
+    color: #d2d6da;
+}
+
+@media (max-width: 600px) {
+    .video-lightbox {
+        padding: 0.75rem;
+    }
+
+    .video-lightbox__dialog {
+        border-radius: 12px;
+    }
+
+    .video-lightbox__info {
+        padding: 1rem;
+    }
+
+    .video-lightbox__title {
+        font-size: 1.15rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">Video Library</h1>
+        <p class="hero-subtitle">Discover our collection of educational videos</p>
+    </div>
+</section>
+
+<!-- Search and Filters -->
+<section class="filters-section">
+    <div class="container">
+        <form method="GET" class="filters-form">
+            <div class="filters-row">
+                <div class="search-group">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="search" value="{{ search_query }}" 
+                           placeholder="Search videos..." class="search-input">
+                </div>
+                <select name="category" class="category-filter">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                    <option value="{{ category }}" {% if category == selected_category %}selected{% endif %}>
+                        {{ category }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i>
+                    Search
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Videos Grid -->
+<section class="content-section">
+    <div class="container">
+        <div class="content-grid">
+            {% for video in videos %}
+            <div class="content-card video-card">
+                <div class="video-thumbnail-container">
+                    {% if video.thumbnail %}
+                        <img src="{{ video.thumbnail.url }}" alt="{{ video.title }}" class="video-thumbnail">
+                    {% else %}
+                        <div class="video-placeholder">
+                            <i class="fas fa-play-circle fa-3x"></i>
+                        </div>
+                    {% endif %}
+                    <div class="video-overlay">
+                        <button type="button"
+                                class="play-button"
+                                data-video-launch
+                                data-video-title="{{ video.title|escape }}"
+                                data-video-description="{{ video.description|default_if_none:''|striptags|truncatechars:180|escape }}"
+                                data-video-embed="{{ video.get_embed_url|default_if_none:''|escape }}"
+                                data-video-file="{% if video.video_file %}{{ video.video_file.url|escape }}{% endif %}"
+                                data-video-direct="{{ video.video_url|default_if_none:''|escape }}"
+                                data-video-poster="{% if video.thumbnail %}{{ video.thumbnail.url|escape }}{% endif %}"
+                                data-video-watch="{% url 'video_watch' video.id %}">
+                            <i class="fas fa-play fa-2x"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <h3 class="card-title">{{ video.title }}</h3>
+                    <p class="card-description">{{ video.description|truncatewords:15 }}</p>
+                    <div class="card-meta">
+                        {% if video.category %}
+                        <span class="badge badge-secondary">{{ video.category }}</span>
+                        {% endif %}
+                        <div class="meta-item">
+                            <i class="fas fa-eye"></i>
+                            <span>{{ video.view_count }} views</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>{{ video.created_at|date:"M d, Y" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-video fa-3x"></i>
+                <h3>No videos found</h3>
+                <p>Try adjusting your search criteria or check back later for new content!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Inline Video Player Modal -->
+<div class="video-lightbox" id="videoLightbox" aria-hidden="true">
+    <div class="video-lightbox__dialog" role="dialog" aria-modal="true" aria-labelledby="videoLightboxTitle">
+        <button type="button" class="video-lightbox__close" data-video-close aria-label="Close video">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="video-lightbox__player" data-video-player></div>
+        <div class="video-lightbox__info">
+            <h3 class="video-lightbox__title" id="videoLightboxTitle" data-video-title>Now Playing</h3>
+            <p class="video-lightbox__description" data-video-description></p>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<section class="pagination-section">
+    <div class="container">
+        <div class="pagination-wrapper">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}" 
+                   class="btn btn-outline">
+                    <i class="fas fa-chevron-left"></i>
+                    Previous
+                </a>
+            {% endif %}
+            
+            <span class="pagination-info">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+            
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}" 
+                   class="btn btn-outline">
+                    Next
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const lightbox = document.getElementById('videoLightbox');
+    const triggers = document.querySelectorAll('[data-video-launch]');
+    if (!lightbox || !triggers.length) {
+        return;
+    }
+
+    const body = document.body;
+    const playerContainer = lightbox.querySelector('[data-video-player]');
+    const titleEl = lightbox.querySelector('[data-video-title]');
+    const descriptionEl = lightbox.querySelector('[data-video-description]');
+    const closeButtons = lightbox.querySelectorAll('[data-video-close]');
+
+    let activeTrigger = null;
+    const isStreamable = (url = '') => /\.(mp4|webm|ogg)(\?.*)?$/i.test(url.trim());
+    const withAutoplay = (url = '') => {
+        if (!url) return '';
+        return url.includes('autoplay=') ? url : `${url}${url.includes('?') ? '&' : '?'}autoplay=1`;
+    };
+
+    const clearPlayer = () => {
+        playerContainer.innerHTML = '';
+    };
+
+    const lockScroll = () => {
+        body.dataset.prevOverflow = body.style.overflow || '';
+        body.style.overflow = 'hidden';
+    };
+
+    const unlockScroll = () => {
+        body.style.overflow = body.dataset.prevOverflow || '';
+        delete body.dataset.prevOverflow;
+    };
+
+    const createIframe = (src) => {
+        const iframe = document.createElement('iframe');
+        iframe.src = withAutoplay(src);
+        iframe.title = 'Streaming video';
+        iframe.allow =
+            'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        iframe.loading = 'lazy';
+        return iframe;
+    };
+
+    const createVideo = (src, poster) => {
+        if (!src) return null;
+        const video = document.createElement('video');
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        if (poster) {
+            video.poster = poster;
+        }
+        const source = document.createElement('source');
+        source.src = src;
+        video.appendChild(source);
+        video.append('Your browser does not support the video tag.');
+        return video;
+    };
+
+    const openLightbox = (trigger) => {
+        const embedUrl = (trigger.dataset.videoEmbed || '').trim();
+        const fileUrl = (trigger.dataset.videoFile || '').trim();
+        const directUrl = (trigger.dataset.videoDirect || '').trim();
+        const poster = (trigger.dataset.videoPoster || '').trim();
+        const fallback = trigger.dataset.videoWatch || directUrl;
+
+        clearPlayer();
+        let player = null;
+
+        if (embedUrl) {
+            player = createIframe(embedUrl);
+        } else if (fileUrl) {
+            player = createVideo(fileUrl, poster);
+        } else if (directUrl && isStreamable(directUrl)) {
+            player = createVideo(directUrl, poster);
+        }
+
+        if (!player) {
+            if (fallback) {
+                window.location.href = fallback;
+            }
+            return;
+        }
+
+        playerContainer.appendChild(player);
+        titleEl.textContent = trigger.dataset.videoTitle || 'Now Playing';
+        descriptionEl.textContent = trigger.dataset.videoDescription || '';
+
+        activeTrigger = trigger;
+        lightbox.classList.add('is-visible');
+        lightbox.setAttribute('aria-hidden', 'false');
+        lockScroll();
+    };
+
+    const closeLightbox = () => {
+        if (!lightbox.classList.contains('is-visible')) {
+            return;
+        }
+        clearPlayer();
+        lightbox.classList.remove('is-visible');
+        lightbox.setAttribute('aria-hidden', 'true');
+        unlockScroll();
+        if (activeTrigger) {
+            activeTrigger.focus();
+            activeTrigger = null;
+        }
+    };
+
+    triggers.forEach((trigger) => {
+        trigger.addEventListener('click', (event) => {
+            event.preventDefault();
+            openLightbox(trigger);
+        });
+    });
+
+    closeButtons.forEach((button) => {
+        button.addEventListener('click', closeLightbox);
+    });
+
+    lightbox.addEventListener('click', (event) => {
+        if (event.target === lightbox) {
+            closeLightbox();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeLightbox();
+        }
+    });
+});
+</script>
+{% endblock %}

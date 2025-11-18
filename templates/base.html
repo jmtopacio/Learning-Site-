@@ -1,0 +1,98 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}My Site{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=2">
+    {% block extra_css %}{% endblock %}
+</head>
+<style>
+footer {
+    background: #d9c9b2;
+    text-align: center;
+    padding: 1rem;
+    font-size: 0.9rem;
+    color: #3e2e1f;
+}
+</style>
+<body>
+    <header>
+        <nav>
+            <div class="nav-left">
+                <i class="fa-solid fa-leaf"></i> Eco Roots
+            </div>
+            <ul class="nav-center">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li class="dropdown">
+                    <a href="{% url 'lessons' %}" class="dropbtn">
+                        Lessons <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <div class="dropdown-content">
+                        {% for lesson in lessons_menu %}
+                            <a href="{% url 'lessons' %}#lesson-{{ lesson.id }}">{{ lesson.title }}</a>
+                        {% empty %}
+                            <a href="{% url 'lessons' %}">No lessons available</a>
+                        {% endfor %}
+                    </div>
+                </li>
+                <li><a href="{% url 'mini_game' %}">Mini-Game</a></li>
+                <li><a href="{% url 'interactive_media_home' %}" data-nav="quizzes">Quizzes</a></li>
+                <li><a href="{% url 'content_manager' %}" data-nav="gallery"><i class="fas fa-images"></i> Additional Contents</a></li>
+                <!-- <li><a href="{% url 'contact' %}">Contact</a></li> -->
+            </ul>
+            <!-- Navigation updated -->
+            <div class="nav-right">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'profile' %}" class="btn"><i class="fa-solid fa-user"></i> Profile</a>
+                    <a href="#" onclick="document.getElementById('logout-form').submit(); return false;" class="btn">
+                        <i class="fa-solid fa-sign-out-alt"></i> Logout
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn"><i class="fa-solid fa-right-to-bracket"></i> Log In</a>
+                    <a href="{% url 'signup' %}" class="btn"><i class="fa-solid fa-user-plus"></i> Sign Up</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        {% block content %}
+        <p>This is the default content.</p>
+        {% endblock %}
+    </main>
+
+    <footer>
+        {% block footer %}
+        <p>&copy; 2025 My Site | Inspired by Nature</p>
+        {% endblock %}
+    </footer>
+
+
+    <script src="{% static 'js/script.js' %}"></script>
+    
+    <!-- Hidden logout form -->
+    {% if user.is_authenticated %}
+    <form id="logout-form" method="post" action="{% url 'logout' %}" style="display: none;">
+        {% csrf_token %}
+    </form>
+    {% endif %}
+    
+</body>
+</html>

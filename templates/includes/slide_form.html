@@ -1,0 +1,57 @@
+<div class="slide-form" data-form-prefix="{{ form.prefix }}">
+    {{ form.id }}
+    {% if form.non_field_errors %}
+    <div class="field-errors">
+        {% for error in form.non_field_errors %}
+        <div>{{ error }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <div class="slide-form-grid">
+        <div class="form-field">
+            <label for="{{ form.title.id_for_label }}">Title</label>
+            {{ form.title }}
+            {% for error in form.title.errors %}
+            <div class="field-errors">{{ error }}</div>
+            {% endfor %}
+        </div>
+        <div class="form-field">
+            <label for="{{ form.order.id_for_label }}">Order</label>
+            {{ form.order }}
+            {% for error in form.order.errors %}
+            <div class="field-errors">{{ error }}</div>
+            {% endfor %}
+        </div>
+        <div class="form-field">
+            <label for="{{ form.transition_effect.id_for_label }}">Transition</label>
+            {{ form.transition_effect }}
+            {% for error in form.transition_effect.errors %}
+            <div class="field-errors">{{ error }}</div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="slide-form-grid">
+        <div class="form-field">
+            <label for="{{ form.content.id_for_label }}">Narration / Caption</label>
+            {{ form.content }}
+            {% for error in form.content.errors %}
+            <div class="field-errors">{{ error }}</div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="slide-form-grid">
+        <div class="form-field">
+            <label for="{{ form.image.id_for_label }}">Image</label>
+            {{ form.image }}
+            {% for error in form.image.errors %}
+            <div class="field-errors">{{ error }}</div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="slide-form-footer">
+        <label class="delete-checkbox">
+            {{ form.DELETE }} Remove this slide
+        </label>
+    </div>
+</div>
+

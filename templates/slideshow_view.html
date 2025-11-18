@@ -1,0 +1,431 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ slideshow.title }}{% endblock %}
+
+{% block header %}
+<h1>{{ slideshow.title }}</h1>
+{% endblock %}
+
+{% block content %}
+<div class="slideshow-container">
+    <div class="slideshow-info">
+        <h2>{{ slideshow.title }}</h2>
+        {% if slideshow.description %}
+        <p>{{ slideshow.description }}</p>
+        {% endif %}
+        
+        <div class="slideshow-controls">
+            <button id="prevBtn" class="control-btn">❮ Previous</button>
+            <span class="slide-counter">
+                <span id="currentSlide">1</span> / {{ slides.count }}
+            </span>
+            <button id="nextBtn" class="control-btn">Next ❯</button>
+            {% if slideshow.auto_advance %}
+            <button id="playPauseBtn" class="control-btn play-btn">⏸️ Pause</button>
+            {% else %}
+            <button id="playPauseBtn" class="control-btn play-btn">▶️ Play</button>
+            {% endif %}
+            <button id="fullscreenBtn" class="control-btn fullscreen-btn">⛶ Fullscreen</button>
+        </div>
+    </div>
+
+    <div class="slideshow-viewer">
+        <div class="slides-container" id="slidesContainer">
+            {% for slide in slides %}
+            <div class="slide {% if forloop.first %}active{% endif %}" data-slide="{{ forloop.counter }}">
+                <div class="slide-content">
+                    {% if slide.title %}
+                    <h3 class="slide-title">{{ slide.title }}</h3>
+                    {% endif %}
+                    
+                    {% if slide.image %}
+                    <div class="slide-image">
+                        <img src="{{ slide.image.url }}" alt="{{ slide.title|default:'Slide image' }}">
+                    </div>
+                    {% endif %}
+                    
+                    {% if slide.content %}
+                    <div class="slide-text">
+                        {{ slide.content|linebreaks }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="slide-indicators">
+            {% for slide in slides %}
+            <button class="indicator {% if forloop.first %}active{% endif %}" 
+                    onclick="currentSlide({{ forloop.counter }});"></button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="slideshow-actions">
+        <a href="{% url 'slideshow_list' %}" class="btn btn-secondary">Back to Slideshows</a>
+    </div>
+</div>
+
+<script>
+// Configuration from Django template
+var slideshowConfig = {
+    autoAdvance: {% if slideshow.auto_advance %}true{% else %}false{% endif %},
+    slideDuration: {{ slideshow.slide_duration|default:5 }},
+    totalSlides: {{ slides.count }}
+};
+</script>
+<script>
+let slideIndex = 1;
+let autoPlay = slideshowConfig.autoAdvance;
+let slideInterval;
+let slideDuration = slideshowConfig.slideDuration * 1000;
+let totalSlides = slideshowConfig.totalSlides;
+let isFullscreen = false;
+
+document.addEventListener('DOMContentLoaded', function() {
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const slidesContainer = document.getElementById('slidesContainer');
+    
+    prevBtn.addEventListener('click', () => changeSlide(-1));
+    nextBtn.addEventListener('click', () => changeSlide(1));
+    playPauseBtn.addEventListener('click', toggleAutoPlay);
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+    
+    showSlide(slideIndex);
+    
+    if (autoPlay) {
+        startAutoPlay();
+    }
+    
+    // Keyboard navigation
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowLeft') changeSlide(-1);
+        if (e.key === 'ArrowRight') changeSlide(1);
+        if (e.key === ' ') {
+            e.preventDefault();
+            toggleAutoPlay();
+        }
+    });
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+    document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+    document.addEventListener('MSFullscreenChange', handleFullscreenChange);
+    
+    slidesContainer.addEventListener('mouseenter', () => {
+        if (autoPlay) stopAutoPlay();
+    });
+    
+    slidesContainer.addEventListener('mouseleave', () => {
+        if (autoPlay) startAutoPlay();
+    });
+});
+
+function changeSlide(direction) {
+    slideIndex += direction;
+    
+    if (slideIndex > totalSlides) slideIndex = 1;
+    if (slideIndex < 1) slideIndex = totalSlides;
+    
+    showSlide(slideIndex);
+}
+
+function currentSlide(index) {
+    slideIndex = index;
+    showSlide(slideIndex);
+}
+
+function showSlide(index) {
+    const slides = document.getElementsByClassName('slide');
+    const indicators = document.getElementsByClassName('indicator');
+    const slideCounter = document.getElementById('currentSlide');
+    
+    // Hide all slides
+    for (let i = 0; i < slides.length; i++) {
+        slides[i].classList.remove('active');
+        indicators[i].classList.remove('active');
+    }
+    
+    // Show current slide
+    if (slides[index - 1]) {
+        slides[index - 1].classList.add('active');
+        indicators[index - 1].classList.add('active');
+        slideCounter.textContent = index;
+    }
+}
+
+function startAutoPlay() {
+    stopAutoPlay();
+    slideInterval = setInterval(() => {
+        changeSlide(1);
+    }, slideDuration);
+}
+
+function stopAutoPlay() {
+    if (slideInterval) {
+        clearInterval(slideInterval);
+        slideInterval = null;
+    }
+}
+
+function toggleAutoPlay() {
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    
+    if (autoPlay) {
+        stopAutoPlay();
+        autoPlay = false;
+        playPauseBtn.textContent = '▶️ Play';
+    } else {
+        startAutoPlay();
+        autoPlay = true;
+        playPauseBtn.textContent = '⏸️ Pause';
+    }
+}
+
+function toggleFullscreen() {
+    const viewer = document.querySelector('.slideshow-viewer');
+    
+    if (!document.fullscreenElement) {
+        if (viewer.requestFullscreen) {
+            viewer.requestFullscreen();
+        } else if (viewer.webkitRequestFullscreen) {
+            viewer.webkitRequestFullscreen();
+        } else if (viewer.mozRequestFullScreen) {
+            viewer.mozRequestFullScreen();
+        } else if (viewer.msRequestFullscreen) {
+            viewer.msRequestFullscreen();
+        }
+    } else {
+        exitFullscreen();
+    }
+}
+
+function exitFullscreen() {
+    if (document.exitFullscreen) {
+        document.exitFullscreen();
+    } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+    } else if (document.mozCancelFullScreen) {
+        document.mozCancelFullScreen();
+    } else if (document.msExitFullscreen) {
+        document.msExitFullscreen();
+    }
+}
+
+function handleFullscreenChange() {
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    isFullscreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+    fullscreenBtn.textContent = isFullscreen ? '⛶ Exit Fullscreen' : '⛶ Fullscreen';
+}
+</script>
+
+<style>
+.slideshow-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.slideshow-info {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.slideshow-info h2 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+}
+
+.slideshow-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.control-btn {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.control-btn:hover {
+    background: #0056b3;
+    transform: translateY(-2px);
+}
+
+.play-btn {
+    background: #28a745;
+}
+
+.play-btn:hover {
+    background: #1e7e34;
+}
+
+.fullscreen-btn {
+    background: #6c757d;
+}
+
+.fullscreen-btn:hover {
+    background: #545b62;
+}
+
+.slide-counter {
+    background: #f8f9fa;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: 600;
+    color: #495057;
+}
+
+.slideshow-viewer {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.slides-container {
+    position: relative;
+    min-height: 500px;
+}
+
+.slide {
+    display: none;
+    padding: 40px;
+    text-align: center;
+    min-height: 500px;
+}
+
+.slide.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: slideIn 0.5s ease-in-out;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.slide-content {
+    max-width: 800px;
+    width: 100%;
+}
+
+.slide-title {
+    font-size: 2rem;
+    color: #2c3e50;
+    margin-bottom: 30px;
+    font-weight: 600;
+}
+
+.slide-image {
+    margin-bottom: 30px;
+}
+
+.slide-image img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.slide-text {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: #495057;
+    text-align: left;
+}
+
+.slide-indicators {
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    gap: 10px;
+    background: #f8f9fa;
+}
+
+.indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: none;
+    background: #dee2e6;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.indicator.active {
+    background: #007bff;
+    transform: scale(1.2);
+}
+
+.indicator:hover {
+    background: #6c757d;
+}
+
+.slideshow-actions {
+    text-align: center;
+    padding: 20px 0;
+}
+
+.btn {
+    display: inline-block;
+    padding: 12px 25px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #545b62;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .slideshow-container {
+        padding: 15px;
+    }
+    
+    .slide {
+        padding: 20px;
+        min-height: 400px;
+    }
+    
+    .slide-title {
+        font-size: 1.5rem;
+    }
+    
+    .slideshow-controls {
+        gap: 10px;
+    }
+    
+    .control-btn {
+        padding: 8px 15px;
+        font-size: 0.9rem;
+    }
+}
+</style>
+{% endblock %}

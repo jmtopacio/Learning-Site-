@@ -1,0 +1,380 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Management | Admin Panel</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: #f4f5f7;
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: #1E5128;
+    color: #fff;
+    padding-top: 20px;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #f9d342;
+}
+
+.sidebar a {
+    color: #ddd;
+    padding: 15px 25px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background 0.3s;
+    font-size: 15px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #5a8c5a;
+    color: #fff;
+}
+
+.main {
+    flex-grow: 1;
+    padding: 30px;
+    overflow-x: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header h1 {
+    color: #333;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: space-between; 
+    align-items: center;
+    background: #fff;
+    padding: 12px 18px;
+    border-radius: 12px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+    margin-top: 20px;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.toolbar input[type="text"] {
+    padding: 10px 15px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    outline: none;
+    flex-grow: 1;
+    min-width: 200px;
+    font-size: 14px;
+}
+
+.toolbar-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.toolbar .btn {
+    background: #1E5128;
+    color: #fff;
+    font-weight: bold;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    transition: background 0.3s;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.toolbar .btn:hover {
+    background: #5a8c5a;
+}
+
+#tablesWrapper {
+    margin-top: 20px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    background: #fff;
+    border-collapse: collapse;
+    margin-top: 25px;
+    border-radius: 12px;
+    overflow: hidden;
+    min-width: 600px;
+}
+
+th, td {
+    padding: 14px;
+    text-align: center;
+    vertical-align: middle;
+    border-bottom: 1px solid #eee;
+    border-right: 1px solid #eee;
+}
+
+th:last-child, td:last-child {
+    border-right: none;
+}
+
+th {
+    background: #1E5128;
+    color: #fff;
+}
+
+tr:hover {
+    background: #f9f9f9;
+}
+
+.actions form {
+    display: inline;
+}
+
+.btn-action {
+    padding: 6px 10px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #fff;
+    font-size: 14px;
+}
+
+.btn-block { background: #e74c3c; }
+.btn-unblock { background: #27ae60; }
+
+.profile-placeholder {
+    text-align: center;
+    margin-top: 20px; 
+    margin-bottom: 30px;
+}
+
+.profile-space {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2); 
+    margin: 0 auto 10px auto;
+    object-fit: cover;
+}
+
+.profile-placeholder h3 {
+    color: white;
+    font-size: 35px;
+    margin-top: 0px; 
+    margin-bottom: -5px;
+    text-transform: uppercase;
+    font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+    font-weight: 400;
+}
+
+/* Keep section header exactly as it was */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.section-header h2 {
+    margin: 0;
+    color: #1E5128;
+}
+
+.section-badge {
+    background: #e0f5e9;
+    color: #1E5128;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.section-empty {
+    text-align: center !important;
+    color: #6c757d;
+    font-style: italic;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    body { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; }
+    .main { padding: 15px; }
+}
+
+@media (max-width: 768px) {
+    .toolbar { flex-direction: column; align-items: stretch; }
+    .toolbar input { width: 100%; margin-bottom: 10px; }
+    table { font-size: 0.8rem; min-width: 500px; }
+}
+
+@media (max-width: 576px) {
+    .toolbar .btn { font-size: 0.8rem; padding: 8px 12px; gap: 0.5rem; }
+    th, td { padding: 8px; }
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="profile-placeholder">
+        {% if profile.profile_picture %}
+            <img src="{{ profile.profile_picture.url }}" alt="Profile Picture" class="profile-space">
+        {% else %}
+            <img src="{% static 'images/default-profile.png' %}" alt="Default Profile" class="profile-space">
+        {% endif %}
+        <h3>{{ admin_username }}</h3> 
+    </div>
+    <a href="{% url 'admin_dashboard' %}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a href="{% url 'admin_accounts' %}"><i class="fas fa-user-shield"></i> Admin Accounts</a>
+    <a href="{% url 'user_management' %}" class="active"><i class="fas fa-users"></i> User Management</a>
+    <a href="{% url 'admin_content_manager' %}"><i class="fas fa-folder-open"></i> Content Manager</a>
+    <a href="{% url 'performance_analytics' %}"><i class="fas fa-chart-line"></i> Performance Analytics</a>
+    <a href="{% url 'admin_settings' %}"><i class="fas fa-cogs"></i> Admin Settings</a>
+    <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</div>
+
+<div class="main">
+    <div class="header">
+        <h1>User Management</h1>
+    </div>
+
+    <form method="POST" id="bulkForm">
+        {% csrf_token %}
+        <div class="toolbar">
+            <input type="text" id="searchInput" placeholder="Search users...">
+            <div class="toolbar-buttons">
+                <button type="submit" name="delete_selected" class="btn"><i class="fas fa-trash-alt"></i> Delete</button>
+                <button class="btn" type="button" onclick="generateReport()"><i class="fas fa-file-alt"></i> Generate Report</button>
+            </div>
+        </div>
+
+        <div id="tablesWrapper">
+            <section class="table-section" id="regularSection">
+                <div class="section-header">
+                    <h2>Regular Users</h2>
+                    <span class="section-badge">{{ regular_users|length }} total</span>
+                </div>
+                <table class="user-table" id="regularTable">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="selectAllUsers" class="select-all" data-group="regular"></th>
+                            <th>#</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Date Joined</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in regular_users %}
+                        <tr>
+                            <td><input type="checkbox" class="row-checkbox" data-group="regular" name="selected_users" value="{{ user.id }}"></td>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ user.date_joined|date:"M d, Y" }}</td>
+                            <td>{% if user.is_active %}<span style="color:#27ae60;">Active</span>{% else %}<span style="color:#e74c3c;">Blocked</span>{% endif %}</td>
+                            <td class="actions">
+                                <form method="POST" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="user_id" value="{{ user.id }}">
+                                    {% if user.is_active %}
+                                        <button type="submit" name="action" value="block" class="btn-action btn-block"><i class="fas fa-ban"></i></button>
+                                    {% else %}
+                                        <button type="submit" name="action" value="unblock" class="btn-action btn-unblock"><i class="fas fa-unlock"></i></button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="section-empty">No regular users found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+    // Search
+    const searchInput = document.getElementById("searchInput");
+    searchInput?.addEventListener("keyup", function() {
+        const filter = this.value.toLowerCase();
+        document.querySelectorAll("#regularTable tbody tr").forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(filter) ? "" : "none";
+        });
+    });
+
+    // Select all
+    const selectAll = document.getElementById("selectAllUsers");
+    selectAll?.addEventListener("change", function() {
+        document.querySelectorAll(".row-checkbox[data-group='regular']").forEach(cb => cb.checked = this.checked);
+    });
+
+    document.querySelectorAll(".row-checkbox[data-group='regular']").forEach(cb => {
+        cb.addEventListener("change", function() {
+            const boxes = document.querySelectorAll(".row-checkbox[data-group='regular']");
+            selectAll.checked = Array.from(boxes).every(item => item.checked);
+        });
+    });
+
+    // Generate PDF
+    function generateReport() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('p', 'pt', 'a4');
+        const title = "User Management Report";
+
+        const table = document.getElementById('regularTable').cloneNode(true);
+        table.querySelectorAll('th:first-child, td:first-child, th:last-child, td:last-child').forEach(el => el.remove());
+
+        const hidden = document.createElement('div');
+        hidden.style.position = 'fixed';
+        hidden.style.left = '-9999px';
+        hidden.appendChild(table);
+        document.body.appendChild(hidden);
+
+        doc.setFontSize(16);
+        doc.text(title, 40, 40);
+
+        html2canvas(table, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(canvas => {
+            const imgData = canvas.toDataURL('image/png');
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const imgWidth = pageWidth - 80;
+            const imgHeight = (canvas.height * imgWidth) / canvas.width;
+            doc.addImage(imgData, 'PNG', 40, 60, imgWidth, imgHeight);
+
+            const date = new Date();
+            doc.save(`User_Report_${date.getFullYear()}-${date.getMonth()+1}-${date.getDate()}.pdf`);
+        }).finally(() => hidden.remove());
+    }
+</script>
+</body>
+</html>

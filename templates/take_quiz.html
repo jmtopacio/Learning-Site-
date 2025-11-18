@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ quiz.title }}{% endblock %}
+
+{% block header %}
+<h1>{{ quiz.title }}</h1>
+{% endblock %}
+
+{% block content %}
+<div class="quiz-container">
+    <div class="quiz-info">
+        <div class="quiz-header">
+            <h2>{{ quiz.title }}</h2>
+            <div class="quiz-meta">
+                <span class="difficulty difficulty-{{ quiz.difficulty_level }}">
+                    {{ quiz.get_difficulty_level_display }}
+                </span>
+                <span class="time-limit">⏱️ {{ quiz.time_limit }} minutes</span>
+                <span class="questions-count">📝 {{ quiz.get_total_questions }} questions</span>
+            </div>
+        </div>
+        
+        {% if quiz.description %}
+        <p class="quiz-description">{{ quiz.description }}</p>
+        {% endif %}
+    </div>
+
+    <form method="post" id="quiz-form" class="quiz-form">
+        {% csrf_token %}
+        <input type="hidden" name="start_time" value="{{ start_time }}" id="start-time">
+        
+        <div class="timer-container">
+            <div class="timer" id="timer">
+                Time remaining: <span id="time-display">{{ quiz.time_limit }}:00</span>
+            </div>
+        </div>
+
+        <div class="questions-container">
+            {% for field in form %}
+            <div class="question-card">
+                <div class="question-number">Question {{ forloop.counter }}</div>
+                <div class="question-text">{{ field.label }}</div>
+                <div class="question-options">
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="field-errors">
+                            {% for error in field.errors %}
+                                <span class="error">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="quiz-actions">
+            <button type="submit" class="btn btn-primary btn-large">Submit Quiz</button>
+            <a href="{% url 'interactive_media_home' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Timer functionality
+    const timeLimit = parseInt('{{ quiz.time_limit }}') * 60; // Convert minutes to seconds
+    const timeDisplay = document.getElementById('time-display');
+    const form = document.getElementById('quiz-form');
+    let timeRemaining = timeLimit;
+
+    function updateTimer() {
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        timeDisplay.textContent = minutes + ':' + seconds.toString().padStart(2, '0');
+        
+        // Change color when time is running low
+        if (timeRemaining <= 60) {
+            timeDisplay.style.color = '#dc3545';
+            timeDisplay.style.fontWeight = 'bold';
+        } else if (timeRemaining <= 300) {
+            timeDisplay.style.color = '#ffc107';
+        }
+        
+        if (timeRemaining <= 0) {
+            clearInterval(timer);
+            alert('Time is up! Submitting quiz automatically.');
+            form.submit();
+        }
+        
+        timeRemaining--;
+    }
+
+    const timer = setInterval(updateTimer, 1000);
+    updateTimer(); // Initial call
+
+    // Form submission warning
+    form.addEventListener('submit', function(e) {
+        if (timeRemaining > 0) {
+            const confirmed = confirm('Are you sure you want to submit your quiz?');
+            if (!confirmed) {
+                e.preventDefault();
+            }
+        }
+    });
+
+    // Prevent page refresh/leave without warning
+    window.addEventListener('beforeunload', function(e) {
+        if (timeRemaining > 0) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+
+    // Auto-save progress to localStorage
+    const inputs = document.querySelectorAll('input[type="radio"], input[type="text"]');
+    const quizId = '{{ quiz.id }}';
+    inputs.forEach(function(input) {
+        input.addEventListener('change', function() {
+            localStorage.setItem('quiz_' + quizId + '_' + input.name, input.value);
+        });
+
+        // Restore saved values
+        const saved = localStorage.getItem('quiz_' + quizId + '_' + input.name);
+        if (saved && input.type === 'text') {
+            input.value = saved;
+        } else if (saved && input.type === 'radio' && input.value === saved) {
+            input.checked = true;
+        }
+    });
+
+    // Clear saved data on submit
+    form.addEventListener('submit', function() {
+        inputs.forEach(function(input) {
+            localStorage.removeItem('quiz_' + quizId + '_' + input.name);
+        });
+    });
+});
+</script>
+
+<style>
+.quiz-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.quiz-info {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 30px;
+}
+
+.quiz-header h2 {
+    margin: 0 0 15px 0;
+    color: #2c3e50;
+}
+
+.quiz-meta {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.quiz-meta span {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.difficulty {
+    background: #e9ecef;
+    color: #495057;
+}
+
+.difficulty-beginner {
+    background: #d4edda;
+    color: #155724;
+}
+
+.difficulty-intermediate {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.difficulty-advanced {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.time-limit, .questions-count {
+    background: #e6f4ea;
+    color: #2f6f2f;
+}
+
+.quiz-description {
+    margin: 20px 0 0 0;
+    line-height: 1.6;
+    color: #495057;
+}
+
+.timer-container {
+    background: linear-gradient(135deg, #5a8c5a 0%, #1e5128 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.timer {
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.questions-container {
+    margin-bottom: 30px;
+}
+
+.question-card {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.question-number {
+    background: #5a8c5a;
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.question-text {
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 20px;
+    color: #2c3e50;
+    line-height: 1.5;
+}
+
+.question-options {
+    margin-left: 10px;
+}
+
+.question-options ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.question-options li {
+    margin-bottom: 12px;
+}
+
+.question-options label {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.question-options label:hover {
+    background-color: #f8f9fa;
+}
+
+.question-options input[type="radio"] {
+    margin-right: 10px;
+    transform: scale(1.2);
+}
+
+.question-options input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.question-options input[type="text"]:focus {
+    outline: none;
+    border-color: #5a8c5a;
+    box-shadow: 0 0 0 3px rgba(90, 140, 90, 0.15);
+}
+
+.field-errors {
+    margin-top: 10px;
+}
+
+.error {
+    color: #dc3545;
+    font-size: 0.9rem;
+    display: block;
+}
+
+.quiz-actions {
+    text-align: center;
+    padding: 30px 0;
+    border-top: 1px solid #dee2e6;
+}
+
+.btn {
+    display: inline-block;
+    padding: 12px 30px;
+    margin: 0 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    text-align: center;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.btn-large {
+    padding: 15px 40px;
+    font-size: 1.1rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #545b62;
+}
+
+@media (max-width: 768px) {
+    .quiz-container {
+        padding: 15px;
+    }
+    
+    .quiz-meta {
+        justify-content: center;
+    }
+    
+    .btn {
+        margin: 5px;
+        padding: 12px 20px;
+    }
+}
+</style>
+{% endblock %}

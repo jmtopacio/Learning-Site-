@@ -1,0 +1,302 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Accounts | Admin Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: #f4f5f7;
+            display: flex;
+            height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 250px;
+            background: #1E5128;
+            color: #fff;
+            padding-top: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            flex-shrink: 0;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #f9d342;
+        }
+
+        .sidebar a {
+            color: #ddd;
+            padding: 15px 25px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: background 0.3s;
+            font-size: 15px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #5a8c5a;
+            color: #fff;
+        }
+
+        /* PROFILE */
+        .profile-placeholder {
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 30px;
+        }
+
+        .profile-space {
+            width: 120px;
+            height: 120px;
+            max-width: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: rgba(255,255,255,0.2);
+            margin: 0 auto 10px auto;
+        }
+
+        .profile-placeholder h3 {
+    color: white;
+    font-size: 35px;
+    margin-top: 0px; 
+    margin-bottom: -5px;
+    text-transform: uppercase;
+    font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+    font-weight: 400;
+}
+
+        /* MAIN AREA */
+        .main {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            padding: 12px 18px;
+            border-radius: 12px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            gap: 12px;
+        }
+
+        .toolbar input {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            width: 260px;
+        }
+
+        .btn {
+            background: #1E5128;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            background: #fff;
+            border-collapse: collapse;
+            margin-top: 25px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            border-right: 1px solid #eee;
+        }
+
+        th {
+            background: #1E5128;
+            color: #fff;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .btn-action {
+            padding: 6px 10px;
+            border-radius: 6px;
+            color: #fff;
+            border: none;
+        }
+
+        .btn-block { background: #e74c3c; }
+        .btn-unblock { background: #27ae60; }
+
+        /* ========================= */
+        /* RESPONSIVE FIXES */
+        /* ========================= */
+
+        /* Tablet Mode */
+        @media (max-width: 1024px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                flex-direction: row;
+                padding: 10px;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            .profile-placeholder {
+                display: none;
+            }
+
+            .sidebar a {
+                flex: 1;
+                justify-content: center;
+                padding: 12px 10px;
+            }
+        }
+
+        /* Phone Mode */
+        @media (max-width: 600px) {
+            .main { padding: 15px; }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .toolbar input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="sidebar">
+    <div class="profile-placeholder">
+        {% if profile.profile_picture %}
+            <img src="{{ profile.profile_picture.url }}" class="profile-space">
+        {% else %}
+            <img src="{% static 'images/default-profile.png' %}" class="profile-space">
+        {% endif %}
+        <h3>{{ admin_username }}</h3>
+    </div>
+
+    <a href="{% url 'admin_dashboard' %}">
+        <i class="fas fa-tachometer-alt"></i> Dashboard
+    </a>
+    <a href="{% url 'admin_accounts' %}" class="active">
+        <i class="fas fa-user-shield"></i> Admin Accounts
+    </a>
+    <a href="{% url 'user_management' %}">
+        <i class="fas fa-users"></i> User Management
+    </a>
+    <a href="{% url 'admin_content_manager' %}">
+        <i class="fas fa-folder-open"></i> Content Manager
+    </a>
+    <a href="{% url 'performance_analytics' %}">
+        <i class="fas fa-chart-line"></i> Performance Analytics
+    </a>
+    <a href="{% url 'admin_settings' %}">
+        <i class="fas fa-cogs"></i> Admin Settings
+    </a>
+    <a href="{% url 'logout' %}">
+        <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+</div>
+
+<div class="main">
+    <div class="header">
+        <h1>Admin Accounts</h1>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="toolbar">
+            <input type="text" id="searchInput" placeholder="Search admins...">
+            
+        </div>
+
+        <table id="adminTable">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Date Joined</th>
+                <th>Role</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            {% for user in admin_users %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.date_joined|date:"M d, Y" }}</td>
+                <td>
+                    {% if user.is_superuser %}Superuser
+                    {% elif user.is_staff %}Staff
+                    {% else %}-{% endif %}
+                </td>
+                <td>
+                    {% if user.is_active %}
+                        <span style="color:#27ae60;">Active</span>
+                    {% else %}
+                        <span style="color:#e74c3c;">Blocked</span>
+                    {% endif %}
+                </td>
+                
+            </tr>
+            {% empty %}
+            <tr><td colspan="7">No admin accounts found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,668 @@
+/* About page specific styles */
+body {
+    margin: 0;
+    font-family: "Open Sans", sans-serif;
+    background-color: #ffffff;
+    color: #333333;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+    font-family: "Playfair Display", serif;
+    font-weight: 600;
+}
+
+main {
+    flex: 1;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Page title styling */
+.page-title {
+    color: #333333;
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 2.5rem;
+}
+
+.about-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* Lessons Page Layout with Sidebar */
+.lessons-wrapper {
+    display: flex;
+    gap: 0;
+    min-height: calc(100vh - 200px);
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.lessons-sidebar {
+    width: 280px;
+    background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);
+    border-right: 2px solid #e0e0e0;
+    padding: 0;
+    position: sticky;
+    top: 80px;
+    height: calc(100vh - 80px);
+    overflow-y: auto;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+    flex-shrink: 0;
+}
+
+.sidebar-header {
+    background: linear-gradient(135deg, #5a8c5a 0%, #4a7c4a 100%);
+    color: white;
+    padding: 1.5rem 1.25rem;
+    border-bottom: 2px solid #4a7c4a;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.sidebar-header h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: "Playfair Display", serif;
+}
+
+.sidebar-header i {
+    font-size: 1.2rem;
+}
+
+.lessons-nav {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 0;
+}
+
+.lesson-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    color: #333333;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+    font-size: 0.95rem;
+    font-weight: 500;
+    position: relative;
+}
+
+.lesson-nav-item i {
+    font-size: 0.5rem;
+    color: #5a8c5a;
+    transition: all 0.3s ease;
+}
+
+.lesson-nav-item span {
+    flex: 1;
+    line-height: 1.4;
+}
+
+.lesson-nav-item:hover {
+    background: linear-gradient(90deg, rgba(90, 140, 90, 0.1) 0%, transparent 100%);
+    border-left-color: #5a8c5a;
+    color: #5a8c5a;
+    padding-left: 1.5rem;
+}
+
+.lesson-nav-item:hover i {
+    transform: scale(1.3);
+    color: #4a7c4a;
+}
+
+.lesson-nav-item.active {
+    background: linear-gradient(90deg, rgba(90, 140, 90, 0.15) 0%, transparent 100%);
+    border-left-color: #5a8c5a;
+    color: #5a8c5a;
+    font-weight: 600;
+}
+
+.lesson-nav-item.active i {
+    transform: scale(1.5);
+    color: #4a7c4a;
+}
+
+.no-lessons {
+    padding: 2rem 1.25rem;
+    text-align: center;
+    color: #6c757d;
+    font-style: italic;
+    margin: 0;
+}
+
+.lessons-content {
+    flex: 1;
+    min-width: 0;
+    background: #ffffff;
+}
+
+.lessons-content .about-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* Add section dividers */
+.about-section + .about-section {
+    margin-top: 2px;
+}
+
+.about-section {
+    background: #ffffff;
+    padding: 3rem;
+    margin: 0;
+    scroll-margin-top: 100px;
+    border-bottom: 2px solid #e0e0e0;
+    position: relative;
+}
+
+.about-section:last-child {
+    border-bottom: none;
+}
+
+.about-section:nth-child(even) {
+    background: #f9f9f9;
+}
+
+.about-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #666666, #cccccc, #666666);
+}
+
+/* Specific section styling */
+#minasa-festival {
+    background: #ffffff;
+    padding-top: 1rem;
+}
+
+#minasa-cookies {
+    background: #f9f9f9;
+}
+
+#festival-activities {
+    background: #ffffff;
+}
+
+/* Add section icons */
+#minasa-festival h2::before {
+    font-size: 1.5rem;
+    margin-right: 0.5rem;
+}
+
+#minasa-cookies h2::before {
+    font-size: 1.5rem;
+    margin-right: 0.5rem;
+}
+
+#festival-activities h2::before {
+    font-size: 1.5rem;
+    margin-right: 0.5rem;
+}
+
+.about-section h2 {
+    font-family: "Playfair Display", serif;
+    color: #333333;
+    font-size: 2.2rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    font-weight: 600;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e0e0e0;
+    position: relative;
+}
+
+.about-section h2::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 2px;
+    background: #666666;
+}
+
+.section-content {
+    max-width: none;
+    margin: 0;
+}
+
+.text-content p {
+    font-family: "Open Sans", sans-serif;
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+    text-align: left;
+    line-height: 1.8;
+    font-weight: 400;
+}
+
+.text-content h3 {
+    font-family: "Playfair Display", serif;
+    color: #333333;
+    font-size: 1.4rem;
+    margin: 2rem 0 1rem 0;
+    font-weight: 600;
+}
+
+.text-content ul {
+    background: #f9f9f9;
+    padding: 1.5rem 2rem;
+    border-radius: 8px;
+    margin: 1.5rem 0;
+    border-left: 4px solid #666666;
+}
+
+.text-content li {
+    margin-bottom: 0.5rem;
+    color: #333333;
+}
+
+/* Activities Grid */
+.activities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+/* History Section Styling */
+.history-section {
+    background: #ffffff;
+    border-left: none;
+    position: relative;
+}
+
+.history-section h4 {
+    font-family: "Playfair Display", serif;
+    color: #333333;
+    font-size: 1.3rem;
+    margin: 2.5rem 0 1.2rem 0;
+    font-weight: 600;
+    border-bottom: none;
+    padding-bottom: 0.5rem;
+    position: relative;
+}
+
+.history-section h4:first-of-type {
+    margin-top: 1rem;
+}
+
+.history-section p {
+    background: none;
+    padding: 0;
+    margin: 1rem 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    position: relative;
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+.history-section em {
+    font-style: italic;
+    color: #333333;
+    font-weight: 500;
+}
+
+.history-section strong {
+    color: #333333;
+    font-weight: 700;
+}
+
+.activity-card {
+    background: #f9f9f9;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: none;
+    transition: none;
+    border: 1px solid #e0e0e0;
+}
+
+.activity-card:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: #cccccc;
+}
+
+.activity-card h3 {
+    font-family: "Playfair Display", serif;
+    color: #333333;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    font-weight: 600;
+}
+
+.activity-card p {
+    font-family: "Open Sans", sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    text-align: center;
+    margin: 0;
+    font-weight: 400;
+}
+
+/* Smooth scrolling for anchor links */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Festival Video Styling */
+.festival-video {
+    margin-bottom: 3rem;
+    text-align: center;
+}
+
+.video-container {
+    position: relative;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto 1rem;
+    aspect-ratio: 16/9;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: none;
+    background: #f9f9f9;
+    border: 1px solid #e0e0e0;
+}
+
+.video-container iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 8px;
+}
+
+.video-caption {
+    font-family: "Open Sans", sans-serif;
+    font-size: 1rem;
+    color: #666666;
+    font-style: italic;
+    margin: 0;
+    padding: 0 1rem;
+    font-weight: 500;
+}
+
+/* Festival Image Styling */
+.festival-image {
+    margin-bottom: 3rem;
+    text-align: center;
+}
+
+.festival-dance-img {
+    width: 100%;
+    max-width: 800px;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.image-caption {
+    font-family: "Open Sans", sans-serif;
+    font-size: 1rem;
+    color: #666666;
+    font-style: italic;
+    margin: 1rem 0 0 0;
+    padding: 0 1rem;
+    font-weight: 500;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    main {
+        padding: 0;
+    }
+    
+    .lessons-wrapper {
+        flex-direction: column;
+    }
+    
+    .lessons-sidebar {
+        width: 100%;
+        position: relative;
+        top: 0;
+        height: auto;
+        max-height: 300px;
+        border-right: none;
+        border-bottom: 2px solid #e0e0e0;
+    }
+    
+    .sidebar-header {
+        position: relative;
+    }
+    
+    .lessons-nav {
+        max-height: 250px;
+        overflow-y: auto;
+    }
+    
+    .lessons-content {
+        width: 100%;
+    }
+    
+    .about-section {
+        padding: 2rem 1rem;
+    }
+    
+    .about-section h2 {
+        font-size: 1.8rem;
+    }
+    
+    .activities-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .text-content p {
+        text-align: left;
+    }
+    
+    .page-title {
+        font-size: 2rem;
+    }
+    
+    /* Mobile video adjustments */
+    .video-container {
+        max-width: 100%;
+        margin: 0 auto 1rem;
+        border-radius: 8px;
+    }
+    
+    .video-container iframe {
+        border-radius: 8px;
+    }
+    
+    .video-caption {
+        font-size: 0.9rem;
+        padding: 0 0.5rem;
+    }
+    
+    /* Mobile image adjustments */
+    .festival-dance-img {
+        max-width: 100%;
+        border-radius: 8px;
+    }
+    
+    .image-caption {
+        font-size: 0.9rem;
+        padding: 0 0.5rem;
+    }
+}
+
+/* Quiz Section Styles */
+.lesson-quiz-section {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 2px solid #dee2e6;
+    border-radius: 15px;
+    margin: 2rem 0;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.quiz-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.quiz-header h3 {
+    color: #495057;
+    margin-bottom: 0.5rem;
+    font-size: 1.5rem;
+}
+
+.quiz-header p {
+    color: #6c757d;
+    font-style: italic;
+    margin: 0;
+}
+
+.quiz-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.quiz-info {
+    flex: 1;
+    min-width: 250px;
+}
+
+.quiz-info h4 {
+    color: #2c3e50;
+    margin: 0 0 0.5rem 0;
+    font-size: 1.2rem;
+}
+
+.quiz-info p {
+    color: #6c757d;
+    margin: 0 0 1rem 0;
+    line-height: 1.5;
+}
+
+.quiz-meta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.quiz-meta span {
+    background: #e3f2fd;
+    color: #1565c0;
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.quiz-action {
+    display: flex;
+    align-items: center;
+}
+
+.quiz-btn {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+    padding: 12px 25px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 10px rgba(40, 167, 69, 0.3);
+    border: none;
+    cursor: pointer;
+}
+
+.quiz-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(40, 167, 69, 0.4);
+    color: white;
+    text-decoration: none;
+}
+
+.quiz-btn.secondary {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    box-shadow: 0 2px 10px rgba(108, 117, 125, 0.3);
+}
+
+.quiz-btn.secondary:hover {
+    box-shadow: 0 4px 20px rgba(108, 117, 125, 0.4);
+}
+
+/* Responsive Quiz Styles */
+@media (max-width: 768px) {
+    .lesson-quiz-section {
+        padding: 1.5rem;
+        margin: 1.5rem 0;
+    }
+    
+    .quiz-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 1.5rem;
+    }
+    
+    .quiz-meta {
+        justify-content: center;
+    }
+    
+    .quiz-meta span {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.6rem;
+    }
+    
+    .quiz-header h3 {
+        font-size: 1.3rem;
+    }
+}
+
+/* Quiz Section Animation */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.lesson-quiz-section {
+    animation: fadeInUp 0.6s ease-out;
+}

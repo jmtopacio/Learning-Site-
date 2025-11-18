@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Quiz Results{% endblock %}
+
+{% block header %}
+<h1>Quiz Results</h1>
+{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    <div class="score-card">
+        <div class="score-header">
+            <h2>{{ attempt.quiz.title }}</h2>
+            <div class="score-circle">
+                <div class="score-percentage">{{ percentage }}%</div>
+                <div class="score-fraction">{{ attempt.score }}/{{ attempt.max_score }}</div>
+            </div>
+        </div>
+        
+        <div class="performance-metrics">
+            <div class="metric">
+                <span class="metric-label">Time Taken:</span>
+                <span class="metric-value">
+                    {% if time_taken_minutes %}
+                        {{ time_taken_minutes }}m {{ time_taken_seconds }}s
+                    {% else %}
+                        {{ time_taken_seconds }}s
+                    {% endif %}
+                </span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Completed:</span>
+                <span class="metric-value">{{ attempt.completed_at|date:"M d, Y H:i" }}</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Grade:</span>
+                <span class="metric-value grade-{{ percentage|floatformat:0 }}">
+                    {% if percentage >= 90 %}A+{% elif percentage >= 80 %}A{% elif percentage >= 70 %}B{% elif percentage >= 60 %}C{% else %}F{% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="answers-review">
+        <h3>Answer Review</h3>
+        {% for answer in answers %}
+        <div class="answer-card {% if answer.is_correct %}correct{% else %}incorrect{% endif %}">
+            <div class="question-header">
+                <span class="question-number">Q{{ forloop.counter }}</span>
+                <span class="result-indicator">
+                    {% if answer.is_correct %}
+                        ✅ Correct
+                    {% else %}
+                        ❌ Incorrect
+                    {% endif %}
+                </span>
+            </div>
+            
+            <div class="question-text">{{ answer.question.text }}</div>
+            
+            <div class="answer-details">
+                <div class="your-answer">
+                    <strong>Your Answer:</strong>
+                    {% if answer.selected_choice %}
+                        {{ answer.selected_choice.text }}
+                    {% elif answer.text_answer %}
+                        {{ answer.text_answer }}
+                    {% endif %}
+                </div>
+                
+                {% if not answer.is_correct %}
+                <div class="correct-answer">
+                    <strong>Correct Answer:</strong>
+                    {% for choice in answer.question.choices.all %}
+                        {% if choice.is_correct %}
+                            {{ choice.text }}
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                {% if answer.question.explanation %}
+                <div class="explanation">
+                    <strong>Explanation:</strong>
+                    <p>{{ answer.question.explanation }}</p>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="points">
+                {% if answer.is_correct %}
+                    {{ answer.question.points }}/{{ answer.question.points }} points
+                {% else %}
+                    0/{{ answer.question.points }} points
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="actions">
+        <a href="{% url 'take_quiz' attempt.quiz.id %}" class="btn btn-primary">Retake Quiz</a>
+        <a href="{% url 'quiz_list' %}" class="btn btn-secondary">Back to Quizzes</a>
+    </div>
+</div>
+
+<style>
+.results-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.score-card {
+    background: linear-gradient(135deg, #5a8c5a 0%, #1e5128 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.score-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.score-header h2 {
+    margin: 0;
+    flex: 1;
+    min-width: 300px;
+}
+
+.score-circle {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    width: 120px;
+    height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+}
+
+.score-percentage {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.score-fraction {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.performance-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 30px;
+    padding-top: 30px;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.metric {
+    text-align: center;
+}
+
+.metric-label {
+    display: block;
+    font-size: 0.9rem;
+    opacity: 0.8;
+    margin-bottom: 5px;
+}
+
+.metric-value {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.grade-90, .grade-100 { color: #28a745; }
+.grade-80, .grade-89 { color: #17a2b8; }
+.grade-70, .grade-79 { color: #ffc107; }
+.grade-60, .grade-69 { color: #fd7e14; }
+.grade-0, .grade-59 { color: #dc3545; }
+
+.answers-review h3 {
+    margin-bottom: 25px;
+    color: #2c3e50;
+}
+
+.answer-card {
+    background: white;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+    border-left: 5px solid #dee2e6;
+}
+
+.answer-card.correct {
+    border-left-color: #28a745;
+    background: #f8fff9;
+}
+
+.answer-card.incorrect {
+    border-left-color: #dc3545;
+    background: #fff8f8;
+}
+
+.question-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.question-number {
+    background: #5a8c5a;
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.result-indicator {
+    font-weight: 600;
+}
+
+.answer-card.correct .result-indicator {
+    color: #28a745;
+}
+
+.answer-card.incorrect .result-indicator {
+    color: #dc3545;
+}
+
+.question-text {
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 20px;
+    color: #2c3e50;
+    line-height: 1.5;
+}
+
+.answer-details > div {
+    margin-bottom: 15px;
+}
+
+.your-answer {
+    padding: 10px;
+    background: #e9ecef;
+    border-radius: 8px;
+}
+
+.correct-answer {
+    padding: 10px;
+    background: #d4edda;
+    border-radius: 8px;
+    color: #155724;
+}
+
+.explanation {
+    padding: 15px;
+    background: #e3f2fd;
+    border-radius: 8px;
+    color: #1565c0;
+}
+
+.explanation p {
+    margin: 5px 0 0 0;
+    line-height: 1.5;
+}
+
+.points {
+    text-align: right;
+    font-weight: 600;
+    padding-top: 10px;
+    border-top: 1px solid #dee2e6;
+}
+
+.answer-card.correct .points {
+    color: #28a745;
+}
+
+.answer-card.incorrect .points {
+    color: #dc3545;
+}
+
+.actions {
+    text-align: center;
+    padding: 30px 0;
+    border-top: 1px solid #dee2e6;
+}
+
+.btn {
+    display: inline-block;
+    padding: 12px 25px;
+    margin: 0 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #5a8c5a 0%, #1e5128 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(30, 81, 40, 0.4);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #545b62;
+}
+
+@media (max-width: 768px) {
+    .score-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .score-header h2 {
+        min-width: unset;
+        margin-bottom: 20px;
+    }
+    
+    .performance-metrics {
+        grid-template-columns: 1fr;
+    }
+    
+    .question-header {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}

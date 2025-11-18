@@ -1,0 +1,170 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lessons - Minasa Festival</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/about.css' %}">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="nav-left">
+                <i class="fa-solid fa-leaf"></i> Eco Roots
+            </div>
+            <ul class="nav-center">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li class="dropdown">
+                    <a href="{% url 'lessons' %}" class="dropbtn">
+                        Lessons <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <div class="dropdown-content">
+                        {% for lesson in lessons_menu %}
+                            <a href="{% url 'lessons' %}#lesson-{{ lesson.id }}">{{ lesson.title }}</a>
+                        {% empty %}
+                            <a href="{% url 'lessons' %}">No lessons available</a>
+                        {% endfor %}
+                    </div>
+                </li>
+                <li><a href="{% url 'mini_game' %}">Mini-Game</a></li>
+                <li><a href="{% url 'interactive_media_home' %}">Quizzes</a></li>
+                <li><a href="{% url 'content_manager' %}"><i class="fas fa-images"></i> Additional Contents</a></li>
+                <!-- <li><a href="{% url 'contact' %}">Contact</a></li> -->
+            </ul>
+            <div class="nav-right">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'profile' %}" class="btn"><i class="fa-solid fa-user"></i> Profile</a>
+                    <a href="{% url 'logout' %}" class="btn"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn"><i class="fa-solid fa-right-to-bracket"></i> Log In</a>
+                    <a href="{% url 'signup' %}" class="btn"><i class="fa-solid fa-user-plus"></i> Sign Up</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="lessons-wrapper">
+            <!-- Sidebar Navigation -->
+            <aside class="lessons-sidebar">
+                <div class="sidebar-header">
+                    <h3><i class="fas fa-book"></i> Lessons</h3>
+                </div>
+                <nav class="lessons-nav">
+                    {% if lessons_content %}
+                        {% for content in lessons_content %}
+                            <a href="#lesson-{{ content.id }}" class="lesson-nav-item" data-lesson-id="{{ content.id }}">
+                                <i class="fas fa-circle"></i>
+                                <span>{{ content.title }}</span>
+                            </a>
+                        {% endfor %}
+                    {% else %}
+                        <p class="no-lessons">No lessons available</p>
+                    {% endif %}
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <div class="lessons-content">
+    <!-- Dynamic Content from Database -->
+    {% if lessons_content %}
+        {% for content in lessons_content %}
+        <section id="lesson-{{ content.id }}" class="about-section">
+            <h2>{{ content.title }}</h2>
+            <div class="section-content">
+                <div class="text-content">
+                    {{ content.body|safe }}
+                </div>
+            </div>
+
+            <!-- Display Related Quizzes if any -->
+            {% if content.quizzes.exists %}
+            <div class="lesson-quiz-section">
+                {% for quiz in content.quizzes.all %}
+                    {% if quiz.is_active %}
+                    <div class="quiz-header">
+                        <h3>📝 Test Your Knowledge: {{ quiz.title }}</h3>
+                        <p>{{ quiz.description }}</p>
+                    </div>
+                    <div class="quiz-card">
+                        <div class="quiz-info">
+                            <h4>{{ quiz.title }}</h4>
+                            <p>{{ quiz.description }}</p>
+                            <div class="quiz-meta">
+                                <span class="quiz-time">⏱️ {{ quiz.time_limit }} minutes</span>
+                                <span class="quiz-questions">📋 {{ quiz.get_total_questions }} questions</span>
+                                <span class="quiz-difficulty">🎯 {{ quiz.get_difficulty_level_display }}</span>
+                            </div>
+                        </div>
+                        <div class="quiz-action">
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'take_quiz' quiz.id %}" class="quiz-btn">Take Quiz</a>
+                            {% else %}
+                                <a href="{% url 'login' %}" class="quiz-btn secondary">Login to Take Quiz</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+        </section>
+        {% endfor %}
+    {% else %}
+        <!-- Fallback: Show default content if no content in database -->
+        <!-- About Minasa Festival Section -->
+        <section id="minasa-festival" class="about-section history-section">
+            <h2>About Minasa Festival</h2>
+            <div class="section-content">
+                <div class="text-content">
+                    <p><em>No content available. Please add content in the admin panel.</em></p>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- Fallback Quiz Sections (if not linked to content) -->
+    {% if lesson_quizzes.festival_history and not lessons_content %}
+        <div class="lesson-quiz-section">
+            <div class="quiz-header">
+                <h3>📝 Test Your Knowledge: Festival History</h3>
+                <p>Ready to test what you've learned about the Minasa Festival's rich history?</p>
+            </div>
+            <div class="quiz-card">
+                <div class="quiz-info">
+                    <h4>{{ lesson_quizzes.festival_history.title }}</h4>
+                    <p>{{ lesson_quizzes.festival_history.description }}</p>
+                    <div class="quiz-meta">
+                        <span class="quiz-time">⏱️ {{ lesson_quizzes.festival_history.time_limit }} minutes</span>
+                        <span class="quiz-questions">📋 {{ lesson_quizzes.festival_history.get_total_questions }} questions</span>
+                        <span class="quiz-difficulty">🎯 {{ lesson_quizzes.festival_history.get_difficulty_level_display }}</span>
+                    </div>
+                </div>
+                <div class="quiz-action">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'take_quiz' lesson_quizzes.festival_history.id %}" class="quiz-btn">Take Quiz</a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="quiz-btn secondary">Login to Take Quiz</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 My Site | Inspired by Nature</p>
+    </footer>
+
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>
+
